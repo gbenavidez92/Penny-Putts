@@ -134,7 +134,7 @@
   <script type="module">
     import * as THREE from "https://unpkg.com/three@0.170.0/build/three.module.js";
 
-    const S = 2.8; // Larger, grander desert Par 5 scale
+    const S = 2.8;
 
     const CLUBS = {
       driver:  { name: "Driver",       speed: 67, loft: 0.34, backSpin: 2500, sideMult: 1.25 },
@@ -147,10 +147,11 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9bd3f5);
-    scene.fog = new THREE.Fog(0x9bd3f5, 420, 1100);
+    scene.fog = new THREE.Fog(0x9bd3f5, 480, 1250);
 
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 1.0, 1500);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 1.0, 1600);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -165,8 +166,9 @@
     sun.shadow.camera.top = 320; sun.shadow.camera.bottom = -320;
     scene.add(sun);
 
+    // Base desert floor
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(1200, 900),
+      new THREE.PlaneGeometry(1600, 1200),
       new THREE.MeshStandardMaterial({ color: 0xcbc2a9, roughness: 0.96 })
     );
     ground.rotation.x = -Math.PI / 2;
@@ -175,16 +177,16 @@
 
     function scalePts(pts) { return pts.map(([x, z]) => [x * S, z * S]); }
 
-    function makeSplineShape(points, color, yHeight) {
+    function makeSplineShape(points, color, yHeight, matOpts = {}) {
       const vecs = points.map(([x, z]) => new THREE.Vector2(x, z));
       const shape = new THREE.Shape();
       shape.moveTo(vecs[0].x, vecs[0].y);
       shape.splineThru([...vecs.slice(1), vecs[0]]);
-      const geo = new THREE.ShapeGeometry(shape, 48);
+      const geo = new THREE.ShapeGeometry(shape, 40);
       geo.rotateX(Math.PI / 2);
       const mesh = new THREE.Mesh(
         geo,
-        new THREE.MeshStandardMaterial({ color, roughness: 0.92, side: THREE.DoubleSide })
+        new THREE.MeshStandardMaterial({ color, roughness: 0.92, side: THREE.DoubleSide, ...matOpts })
       );
       mesh.position.y = yHeight;
       mesh.receiveShadow = true;
@@ -192,15 +194,25 @@
       return mesh;
     }
 
-    // Hole 18 terrain layers
-    const roughPts = scalePts([
+    // 1. Desert wash / gray arroyo north of fairway neck (from map)
+    makeSplineShape(scalePts([
+      [-12, -16], [4, -18], [16, -26], [10, -48], [-12, -56], [-26, -46], [-10, -32]
+    ]), 0xa6a398, 0.04);
+
+    // 2. Clubhouse lawn beneath the building
+    makeSplineShape(scalePts([
+      [-64, -24], [-48, -32], [-40, -24], [-46, -18], [-62, -18]
+    ]), 0x468852, 0.06);
+
+    // 3. Hole 18 Dark Green Rough
+    makeSplineShape(scalePts([
       [74, 46], [78, 41], [68, 32], [58, 22], [44, 10], [22, -2], [10, -2],
       [2, 3], [-6, -5], [-20, -14], [-34, -12], [-50, -14], [-60, -7],
       [-65, 2], [-58, 12], [-42, 22], [-24, 27], [-10, 16], [4, 11],
       [24, 21], [48, 35], [60, 38]
-    ]);
-    makeSplineShape(roughPts, 0x468852, 0.08);
+    ]), 0x468852, 0.08);
 
+    // 4. Fairways
     makeSplineShape(scalePts([
       [56, 30], [52, 22], [38, 11], [20, 2], [11, 2], [10, 8], [26, 17], [46, 29]
     ]), 0x79b473, 0.16);
@@ -210,12 +222,18 @@
       [-53, 8], [-38, 18], [-22, 18], [-8, 10]
     ]), 0x79b473, 0.16);
 
+    // 5. Water Hazards (glossy sheen)
+    const waterOpts = { roughness: 0.22, metalness: 0.15 };
     const lakePts = scalePts([
       [-55, -18], [-44, -28], [-30, -24], [-22, -12],
       [-22, 1], [-32, 3], [-44, -4], [-55, -11]
     ]);
-    makeSplineShape(lakePts, 0x3b6588, 0.24);
+    makeSplineShape(lakePts, 0x3b6588, 0.24, waterOpts);
+    // West pond near William Hardy Dr & small pond NE of main lake
+    makeSplineShape(scalePts([[-76, -8], [-68, -12], [-66, -4], [-74, 2]]), 0x3b6588, 0.24, waterOpts);
+    makeSplineShape(scalePts([[-34, -30], [-30, -32], [-28, -28], [-32, -27]]), 0x3b6588, 0.24, waterOpts);
 
+    // 6. Putting Green & Sand Traps
     const cupPos = new THREE.Vector3(-54 * S, 0.34, -2 * S);
     const greenPts = scalePts([
       [-58, -6], [-52, -7], [-47, -2], [-49, 3], [-55, 3], [-60, -1]
@@ -227,7 +245,7 @@
     makeSplineShape(bunkerLeft, 0xf2e3b6, 0.35);
     makeSplineShape(bunkerSouth, 0xf2e3b6, 0.35);
 
-    // White Cart Path: right of tee box -> middle of fairway -> left side of green
+    // 7. White Cart Path
     const pathPts = [
       [72, 36], [56, 20], [34, 6], [14, -3], [2, 6],
       [-14, 18], [-26, 29], [-46, 22], [-66, 6], [-62, -14], [-52, -36]
@@ -240,7 +258,25 @@
     pathTube.scale.y = 0.12;
     scene.add(pathTube);
 
-    // Clubhouse
+    // Precompute cart path samples once for fast lookup
+    const pathSamples = [];
+    for (let i = 0; i <= 200; i++) {
+      const u = i / 200;
+      pathSamples.push({ u, pt: pathCurve.getPointAt(u) });
+    }
+
+    // 8. Perimeter Roads (Fort Mojave Dr & William Hardy Dr)
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x4b4237, roughness: 0.92 });
+    function makeRoad(pts, width) {
+      const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x * S, 0.38, z * S)));
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, width, 6, false), roadMat);
+      tube.scale.y = 0.1;
+      scene.add(tube);
+    }
+    makeRoad([[-82, 32], [-40, 42], [10, 54], [60, 68]], 3.2); // Fort Mojave Dr
+    makeRoad([[-82, 32], [-84, 0], [-78, -28], [-66, -42]], 3.0); // William Hardy Dr
+
+    // 9. Clubhouse & Patio
     const clubMat = new THREE.MeshStandardMaterial({ color: 0x5c3a2e, roughness: 0.85 });
     const chMain = new THREE.Mesh(new THREE.BoxGeometry(24 * S, 11, 9 * S), clubMat);
     chMain.position.set(-54 * S, 5.5, -42 * S); chMain.rotation.y = 0.65; chMain.castShadow = true;
@@ -248,56 +284,76 @@
     chWing.position.set(-40 * S, 5, -44 * S); chWing.rotation.y = -0.65; chWing.castShadow = true;
     scene.add(chMain, chWing);
 
-    // Desert Cacti & Shrubs along the sides of the course
+    // 10. Distant Desert Mesas along the horizon
+    const mesaMat = new THREE.MeshStandardMaterial({ color: 0xb99c7b, roughness: 0.98 });
+    const mesaGeo = new THREE.ConeGeometry(75, 42, 7);
+    [[-340, -280, 1.3], [-120, -340, 1.6], [160, -320, 1.4], [380, -200, 1.2], [-380, 140, 1.1]].forEach(([mx, mz, sc]) => {
+      const m = new THREE.Mesh(mesaGeo, mesaMat);
+      m.position.set(mx, 18, mz);
+      m.scale.set(sc * 1.4, sc * 0.75, sc);
+      scene.add(m);
+    });
+
+    // 11. Shared Geometries & Materials for Cacti, Shrubs, Trees, and Roadside Desert Homes
     const cactusMat = new THREE.MeshStandardMaterial({ color: 0x3b7a44, roughness: 0.9 });
     const shrubMat = new THREE.MeshStandardMaterial({ color: 0x6b7f4b, roughness: 0.95 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f3a });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.9 });
+    const houseWallMat = new THREE.MeshStandardMaterial({ color: 0xd9cbb8, roughness: 0.9 });
+    const houseRoofMat = new THREE.MeshStandardMaterial({ color: 0x9a5b42, roughness: 0.85 });
 
-    function addCactus(x, z) {
-      const g = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 5.5, 8), cactusMat);
-      trunk.position.y = 2.75; trunk.castShadow = true; g.add(trunk);
-      const arm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 2.4, 7), cactusMat);
-      arm1.position.set(1.0, 3.3, 0); arm1.rotation.z = -0.55; arm1.castShadow = true; g.add(arm1);
-      const arm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 2.0, 7), cactusMat);
-      arm2.position.set(-0.95, 2.7, 0); arm2.rotation.z = 0.6; arm2.castShadow = true; g.add(arm2);
-      g.position.set(x * S, 0, z * S);
-      g.rotation.y = Math.random() * Math.PI * 2;
-      scene.add(g);
-    }
+    const cacTrunkGeo = new THREE.CylinderGeometry(0.55, 0.65, 5.5, 7);
+    const cacArmGeo = new THREE.CylinderGeometry(0.36, 0.42, 2.2, 6);
+    const shrubGeo = new THREE.SphereGeometry(1.3, 7, 7);
+    const treeTrunkGeo = new THREE.CylinderGeometry(0.6, 0.9, 5, 7);
+    const treeLeafGeo = new THREE.SphereGeometry(3.8, 9, 9);
+    const houseBodyGeo = new THREE.BoxGeometry(12, 5.5, 9);
+    const houseRoofGeo = new THREE.ConeGeometry(9.5, 3.2, 4);
 
-    function addShrub(x, z) {
-      const g = new THREE.Group();
-      for (let i = 0; i < 3; i++) {
-        const s = new THREE.Mesh(new THREE.SphereGeometry(1.1 + Math.random() * 0.6, 8, 8), shrubMat);
-        s.scale.y = 0.65;
-        s.position.set((Math.random() - 0.5) * 1.6, 0.6, (Math.random() - 0.5) * 1.6);
-        s.castShadow = true;
-        g.add(s);
-      }
-      g.position.set(x * S, 0, z * S);
-      scene.add(g);
-    }
-
-    // Place cacti & desert shrubs along outer edges
     [
       [82, 30], [64, 54], [48, 44], [30, 34], [14, 26], [-8, 34], [-32, 38],
       [-58, 30], [-74, 14], [-72, -14], [-12, -26], [8, -18], [32, -8], [52, 6], [68, 18]
-    ].forEach(([cx, cz]) => addCactus(cx, cz));
+    ].forEach(([cx, cz]) => {
+      const g = new THREE.Group();
+      const t = new THREE.Mesh(cacTrunkGeo, cactusMat); t.position.y = 2.75; t.castShadow = true; g.add(t);
+      const a1 = new THREE.Mesh(cacArmGeo, cactusMat); a1.position.set(1.0, 3.3, 0); a1.rotation.z = -0.55; g.add(a1);
+      const a2 = new THREE.Mesh(cacArmGeo, cactusMat); a2.position.set(-0.95, 2.7, 0); a2.rotation.z = 0.6; g.add(a2);
+      g.position.set(cx * S, 0, cz * S); g.rotation.y = (cx + cz) * 0.7;
+      scene.add(g);
+    });
 
     [
       [78, 52], [58, 46], [42, 38], [22, 30], [0, 22], [-18, 33], [-42, 32],
       [-68, 22], [-74, -2], [-66, -24], [-22, -32], [2, -14], [24, -10], [44, 0], [62, 12]
-    ].forEach(([sx, sz]) => addShrub(sx, sz));
+    ].forEach(([sx, sz]) => {
+      const s = new THREE.Mesh(shrubGeo, shrubMat);
+      s.scale.set(1.3, 0.6, 1.1);
+      s.position.set(sx * S, 0.55, sz * S);
+      scene.add(s);
+    });
 
-    // Scattered trees
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f3a });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.9 });
-    [[-46,-30],[-28,-22],[14,-10],[38,34],[-66,6],[-20,27],[12,18]].forEach(([tx, tz]) => {
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 5, 8), trunkMat);
-      trunk.position.set(tx * S, 2.5, tz * S); trunk.castShadow = true;
-      const leaves = new THREE.Mesh(new THREE.SphereGeometry(3.8, 10, 10), leafMat);
-      leaves.position.set(tx * S, 6.2, tz * S); leaves.castShadow = true;
-      scene.add(trunk, leaves);
+    [[-46,-30],[-28,-22],[14,-10],[38,34],[-66,6],[-20,27],[12,18],[-60,-24]].forEach(([tx, tz]) => {
+      const tr = new THREE.Mesh(treeTrunkGeo, trunkMat); tr.position.set(tx * S, 2.5, tz * S); tr.castShadow = true;
+      const lf = new THREE.Mesh(treeLeafGeo, leafMat); lf.position.set(tx * S, 6.2, tz * S); lf.castShadow = true;
+      scene.add(tr, lf);
+    });
+
+    // Subtle desert homes along south side of Fort Mojave Dr
+    [[-52, 52], [-32, 57], [-12, 62], [10, 67], [32, 72]].forEach(([hx, hz]) => {
+      const h = new THREE.Group();
+      const b = new THREE.Mesh(houseBodyGeo, houseWallMat); b.position.y = 2.75; h.add(b);
+      const r = new THREE.Mesh(houseRoofGeo, houseRoofMat); r.position.y = 7.0; r.rotation.y = Math.PI / 4; h.add(r);
+      h.position.set(hx * S, 0, hz * S); h.rotation.y = -0.22;
+      scene.add(h);
+    });
+
+    // Tee markers
+    const teeMarkerGeo = new THREE.SphereGeometry(0.42, 10, 10);
+    const teeMarkerMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+    [[71.5, 42], [68.5, 38]].forEach(([tx, tz]) => {
+      const tm = new THREE.Mesh(teeMarkerGeo, teeMarkerMat);
+      tm.position.set(tx * S, 0.55, tz * S);
+      scene.add(tm);
     });
 
     // Cup & Flagstick
@@ -369,6 +425,8 @@
     const cartRoofMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 });
     const cartSeatMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
     const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+    const postGeo = new THREE.CylinderGeometry(0.06, 0.06, 1.9, 6);
+    const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 12);
 
     const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 3.6), cartWhite);
     chassis.position.set(0, 0.8, 0); chassis.castShadow = true; cart.add(chassis);
@@ -377,13 +435,10 @@
     const roof = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.18, 3.2), cartRoofMat);
     roof.position.set(0, 3.1, -0.1); roof.castShadow = true; cart.add(roof);
     [[-0.95, 1.2], [0.95, 1.2], [-0.95, -1.3], [0.95, -1.3]].forEach(([px, pz]) => {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.9, 6), cartSeatMat);
-      post.position.set(px, 2.15, pz); cart.add(post);
+      const p = new THREE.Mesh(postGeo, cartSeatMat); p.position.set(px, 2.15, pz); cart.add(p);
     });
     [[-1.15, 1.1], [1.15, 1.1], [-1.15, -1.1], [1.15, -1.1]].forEach(([wx, wz]) => {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.32, 12), wheelMat);
-      wheel.rotation.z = Math.PI / 2;
-      wheel.position.set(wx, 0.42, wz); cart.add(wheel);
+      const w = new THREE.Mesh(wheelGeo, wheelMat); w.rotation.z = Math.PI / 2; w.position.set(wx, 0.42, wz); cart.add(w);
     });
     cart.visible = false;
     scene.add(cart);
@@ -409,51 +464,42 @@
       return inside;
     }
 
-    function inBunker(x, z) {
-      return pointInPoly(x, z, bunkerLeft) || pointInPoly(x, z, bunkerSouth);
-    }
+    function inBunker(x, z) { return pointInPoly(x, z, bunkerLeft) || pointInPoly(x, z, bunkerSouth); }
+    function inGreen(x, z) { return pointInPoly(x, z, greenPts); }
 
-    function inGreen(x, z) {
-      return pointInPoly(x, z, greenPts);
-    }
-
-    // Find closest parameter u (0..1) on the white cart path to a given world position
     function closestPathU(pos) {
       let bestU = 0, bestD = Infinity;
-      for (let i = 0; i <= 150; i++) {
-        const u = i / 150;
-        const p = pathCurve.getPointAt(u);
-        const d = Math.hypot(p.x - pos.x, p.z - pos.z);
-        if (d < bestD) { bestD = d; bestU = u; }
+      for (let i = 0; i < pathSamples.length; i++) {
+        const s = pathSamples[i];
+        const d = (s.pt.x - pos.x) ** 2 + (s.pt.z - pos.z) ** 2;
+        if (d < bestD) { bestD = d; bestU = s.u; }
       }
       return bestU;
     }
 
-    // State
+    // State & pre-allocated vectors (zero GC per frame)
     const GROUND_Y = 0.48;
     const teePos = new THREE.Vector3(70 * S, GROUND_Y, 40 * S);
-    let ballPos = teePos.clone();
-    let lastSafePos = teePos.clone();
-    let ballVel = new THREE.Vector3();
-    let backSpin = 0, sideSpin = 0;
+    const ballPos = teePos.clone();
+    const lastSafePos = teePos.clone();
+    const ballVel = new THREE.Vector3();
+    const walkStart = new THREE.Vector3();
+    const walkEnd = new THREE.Vector3();
+    const currentLookAt = new THREE.Vector3(0, 0, 15);
+    const desiredCam = new THREE.Vector3();
+    const desiredLook = new THREE.Vector3();
 
-    // Modes: TITLE | FLYOVER | PLAY | MOVING | CART | WALK
-    let mode = "TITLE";
+    let backSpin = 0, sideSpin = 0;
+    let mode = "TITLE"; // TITLE | FLYOVER | PLAY | MOVING | CART | WALK
     let skyAngle = 0, flyT = 0;
     let overhead = false, strokes = 0, shotTime = 0;
-    let cartU = 0, cartStartU = 0, cartEndU = 0, cartProgress = 0;
-    let walkStart = new THREE.Vector3(), walkEnd = new THREE.Vector3(), walkT = 0;
-
+    let cartU = 0, cartStartU = 0, cartEndU = 0, cartProgress = 0, walkT = 0;
     let aimYaw = Math.atan2(20 * S - teePos.x, 8 * S - teePos.z);
     let aimPowerTrim = 1.0;
-    let wind = new THREE.Vector3(-1.5, 0, 1.0);
+    const wind = new THREE.Vector3(-1.5, 0, 1.0);
     let swingState = "IDLE";
-    let barPos = 0, barDir = 1;
-    let accVal = 0, accDir = 1;
+    let barPos = 0, barDir = 1, accVal = 0, accDir = 1;
     const keys = {};
-
-    // Persistent smooth camera look-at vector (prevents aiming snap!)
-    const currentLookAt = new THREE.Vector3(0, 0, 0);
 
     const titleOverlay = document.getElementById("titleOverlay");
     const controlsBar = document.getElementById("controlsBar");
@@ -475,8 +521,7 @@
     }
 
     function barToPower(b) {
-      if (b <= 0.85) return 0.15 + (b / 0.85) * 0.85;
-      return 1.0 + ((b - 0.85) / 0.15) * 0.16;
+      return b <= 0.85 ? 0.15 + (b / 0.85) * 0.85 : 1.0 + ((b - 0.85) / 0.15) * 0.16;
     }
 
     document.getElementById("startBtn").addEventListener("click", (e) => {
@@ -504,8 +549,7 @@
     function updateHud() {
       strokesEl.textContent = strokes;
       toPinEl.textContent = `${Math.round(ballPos.distanceTo(cupPos) * 1.48)} yds`;
-      const spd = (Math.hypot(wind.x, wind.z) * 2.8).toFixed(1);
-      windSpeedEl.textContent = spd;
+      windSpeedEl.textContent = (Math.hypot(wind.x, wind.z) * 2.8).toFixed(1);
       windArrowEl.style.transform = `rotate(${(Math.atan2(wind.x, -wind.z) * 180) / Math.PI}deg)`;
     }
 
@@ -523,7 +567,7 @@
       const vy = selectedClub === "putter" ? 0 : effSpeed * Math.sin(club.loft);
       let lx = ballPos.x, lz = ballPos.z;
       const maxT = selectedClub === "putter" ? 1.15 : 6.5;
-      for (let t = 0; t <= maxT; t += 0.1) {
+      for (let t = 0; t <= maxT; t += 0.12) {
         const px = ballPos.x + vx * t;
         const pz = ballPos.z + vz * t;
         const py = selectedClub === "putter"
@@ -547,7 +591,6 @@
       ballMesh.position.copy(ballPos);
 
       if (lastSafePos.distanceTo(ballPos) > 10) {
-        // Drive cart slowly along the white cart path to the closest point to the ball
         mode = "CART";
         cartStartU = closestPathU(lastSafePos);
         cartEndU = closestPathU(ballPos);
@@ -653,7 +696,6 @@
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
-      // Smooth W/A/S/D aiming
       if (mode === "PLAY" && swingState === "IDLE") {
         let changed = false;
         if (keys["KeyA"] || keys["ArrowLeft"])  { aimYaw += 0.72 * dt; changed = true; }
@@ -677,14 +719,14 @@
         meterNeedle.style.left = `${(accVal + 1) * 50}%`;
       }
 
-      // 1. Slow Golf Cart Ride along the exact Cart Path
       if (mode === "CART") {
-        cartProgress += dt * 0.24; // ~4.1 second scenic ride
+        cartProgress += dt * 0.24;
         const t = Math.min(1, cartProgress);
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         cartU = THREE.MathUtils.lerp(cartStartU, cartEndU, ease);
-        const p = pathCurve.getPointAt(THREE.MathUtils.clamp(cartU, 0.001, 0.999));
-        const tang = pathCurve.getTangentAt(THREE.MathUtils.clamp(cartU, 0.001, 0.999));
+        const uClamped = THREE.MathUtils.clamp(cartU, 0.001, 0.999);
+        const p = pathCurve.getPointAt(uClamped);
+        const tang = pathCurve.getTangentAt(uClamped);
         const dirSign = cartEndU >= cartStartU ? 1 : -1;
         cart.position.set(p.x, 0.18, p.z);
         cart.rotation.y = Math.atan2(tang.x * dirSign, tang.z * dirSign);
@@ -692,7 +734,6 @@
         dog.rotation.y = cart.rotation.y;
 
         if (cartProgress >= 1) {
-          // Park cart on the path and have Penny walk over to the ball
           mode = "WALK";
           walkStart.set(p.x, 0.18, p.z);
           aimYaw = Math.atan2(cupPos.x - ballPos.x, cupPos.z - ballPos.z);
@@ -702,14 +743,12 @@
         }
       }
 
-      // 2. Penny walks from parked cart to the ball
       if (mode === "WALK") {
-        walkT += dt * 0.7; // ~1.4 second walk
+        walkT += dt * 0.7;
         const t = Math.min(1, walkT);
         const wx = THREE.MathUtils.lerp(walkStart.x, walkEnd.x, t);
         const wz = THREE.MathUtils.lerp(walkStart.z, walkEnd.z, t);
-        const hop = Math.abs(Math.sin(t * Math.PI * 6)) * 0.35;
-        dog.position.set(wx, 0.18 + hop, wz);
+        dog.position.set(wx, 0.18 + Math.abs(Math.sin(t * Math.PI * 6)) * 0.35, wz);
         dog.rotation.y = Math.atan2(walkEnd.x - walkStart.x, walkEnd.z - walkStart.z);
 
         if (walkT >= 1) {
@@ -719,7 +758,6 @@
         }
       }
 
-      // 3. Ball Physics
       if (mode === "MOVING") {
         shotTime += dt;
         if (ballPos.y > GROUND_Y || ballVel.y > 0) {
@@ -781,34 +819,19 @@
       }
 
       // Smooth Camera Controller
-      const desiredCam = new THREE.Vector3();
-      const desiredLook = new THREE.Vector3();
-
       if (mode === "TITLE") {
-        // High sky-view pan across the entire Laughlin Ranch Hole 18 layout
         skyAngle += dt * 0.16;
-        desiredCam.set(Math.cos(skyAngle) * 130, 210, Math.sin(skyAngle) * 110 + 30);
+        desiredCam.set(Math.cos(skyAngle) * 140, 220, Math.sin(skyAngle) * 115 + 30);
         desiredLook.set(0, 0, 15);
         camera.position.lerp(desiredCam, 0.04);
         currentLookAt.lerp(desiredLook, 0.04);
-        camera.lookAt(currentLookAt);
       } else if (mode === "FLYOVER") {
         flyT += dt / 2.2;
-        const t = Math.min(1, flyT);
-        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        const teeCam = new THREE.Vector3(
-          ballPos.x - Math.sin(aimYaw) * 12,
-          7.2,
-          ballPos.z - Math.cos(aimYaw) * 12
-        );
-        const teeLook = new THREE.Vector3(
-          ballPos.x + Math.sin(aimYaw) * 65,
-          1.5,
-          ballPos.z + Math.cos(aimYaw) * 65
-        );
-        camera.position.lerp(teeCam, 0.07 + ease * 0.08);
-        currentLookAt.lerp(teeLook, 0.07 + ease * 0.08);
-        camera.lookAt(currentLookAt);
+        const ease = Math.min(1, flyT);
+        desiredCam.set(ballPos.x - Math.sin(aimYaw) * 12, 7.2, ballPos.z - Math.cos(aimYaw) * 12);
+        desiredLook.set(ballPos.x + Math.sin(aimYaw) * 65, 1.5, ballPos.z + Math.cos(aimYaw) * 65);
+        camera.position.lerp(desiredCam, 0.07 + ease * 0.08);
+        currentLookAt.lerp(desiredLook, 0.07 + ease * 0.08);
         if (flyT >= 1) {
           mode = "PLAY";
           phaseBadge.textContent = "Hold W/A/S/D to aim • Press SHOT";
@@ -827,27 +850,19 @@
           desiredCam.set(8 * S, 370, 12 * S);
           desiredLook.set(8 * S, 0, 2 * S);
         } else {
-          desiredCam.set(
-            ballPos.x - Math.sin(aimYaw) * 12,
-            7.2,
-            ballPos.z - Math.cos(aimYaw) * 12
-          );
-          desiredLook.set(
-            ballPos.x + Math.sin(aimYaw) * 65,
-            1.5,
-            ballPos.z + Math.cos(aimYaw) * 65
-          );
+          desiredCam.set(ballPos.x - Math.sin(aimYaw) * 12, 7.2, ballPos.z - Math.cos(aimYaw) * 12);
+          desiredLook.set(ballPos.x + Math.sin(aimYaw) * 65, 1.5, ballPos.z + Math.cos(aimYaw) * 65);
         }
         camera.position.lerp(desiredCam, 0.10);
         currentLookAt.lerp(desiredLook, 0.12);
-        camera.lookAt(currentLookAt);
       }
 
+      camera.lookAt(currentLookAt);
       renderer.render(scene, camera);
     }
 
     resetHole();
-    camera.position.set(130, 210, 30);
+    camera.position.set(140, 220, 30);
     currentLookAt.set(0, 0, 15);
     requestAnimationFrame(animate);
   </script>
