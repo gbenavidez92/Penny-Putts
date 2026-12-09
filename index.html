@@ -18,50 +18,53 @@
     }
     .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .club-card {
-      background: rgba(15, 23, 42, 0.80); border: 2px solid #9333ea;
+      background: rgba(15, 23, 42, 0.78); border: 2px solid #9333ea;
       border-radius: 14px; padding: 8px 14px; backdrop-filter: blur(6px);
     }
     .club-card small { display: block; font-size: 11px; letter-spacing: 0.4px; color: #cbd5e1; }
     .club-card strong { font-size: 16px; color: #fff; }
     .wind-box {
-      background: rgba(15, 23, 42, 0.80); border: 2px solid #facc15;
+      background: rgba(15, 23, 42, 0.78); border: 2px solid #facc15;
       border-radius: 14px; padding: 8px 14px; text-align: center; backdrop-filter: blur(6px);
     }
     #windArrow { font-size: 20px; color: #facc15; display: inline-block; transition: transform 0.3s; }
     #windSpeed { font-weight: 800; font-size: 14px; }
+
+    /* Left-docked controls so Penny stays 100% visible in the center */
     .bottom-bar {
-      display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+      pointer-events: auto; max-width: 280px; width: fit-content;
     }
     #phaseBadge {
-      background: rgba(15, 23, 42, 0.82); padding: 4px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; color: #fde047; text-align: center;
+      background: rgba(15, 23, 42, 0.80); padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; color: #fde047;
     }
-    .club-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 100%; }
+    .club-row { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-start; }
     .club-btn {
-      background: rgba(15, 23, 42, 0.85); color: #e2e8f0; border: 2px solid #64748b;
-      border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: rgba(15, 23, 42, 0.84); color: #e2e8f0; border: 2px solid #64748b;
+      border-radius: 10px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .club-btn.active { background: #9333ea; color: #fff; border-color: #fde047; }
     .meter-wrap {
-      width: min(320px, 88vw); height: 24px; background: rgba(0,0,0,0.78);
-      border: 2px solid #fff; border-radius: 12px; position: relative; overflow: hidden;
+      width: 245px; height: 22px; background: rgba(0,0,0,0.78);
+      border: 2px solid #fff; border-radius: 11px; position: relative; overflow: hidden;
     }
     #meterOver { position: absolute; left: 85%; right: 0; top: 0; bottom: 0; background: rgba(239,68,68,0.65); }
     #meter100Line { position: absolute; left: 85%; top: 0; bottom: 0; width: 2px; background: #fff; z-index: 2; }
     #meterSweet { position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: rgba(34,197,94,0.88); display: none; }
     #meterFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #facc15; }
     #meterNeedle { position: absolute; top: 0; bottom: 0; width: 4px; background: #fff; left: 50%; display: none; z-index: 3; }
-    .btn-row { display: flex; gap: 10px; align-items: center; }
+    .btn-row { display: flex; gap: 7px; align-items: center; }
     #shotBtn {
       background: linear-gradient(180deg, #fde047, #f59e0b);
-      border: 3px solid #fff; border-radius: 20px;
-      color: #451a03; font-size: 20px; font-weight: 900; letter-spacing: 1px;
-      padding: 10px 38px; cursor: pointer; box-shadow: 0 5px 0 #b45309;
+      border: 3px solid #fff; border-radius: 18px;
+      color: #451a03; font-size: 18px; font-weight: 900; letter-spacing: 1px;
+      padding: 9px 26px; cursor: pointer; box-shadow: 0 4px 0 #b45309;
     }
-    #shotBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b45309; }
+    #shotBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b45309; }
     .sub-btn {
-      background: rgba(15, 23, 42, 0.85); color: #fff; border: 2px solid #94a3b8;
-      border-radius: 12px; padding: 10px 13px; font-weight: 700; cursor: pointer; font-size: 12px;
+      background: rgba(15, 23, 42, 0.84); color: #fff; border: 2px solid #94a3b8;
+      border-radius: 11px; padding: 9px 10px; font-weight: 700; cursor: pointer; font-size: 11px;
     }
     #titleOverlay {
       position: fixed; inset: 0; display: flex; flex-direction: column;
@@ -88,12 +91,15 @@
       display: none; text-align: center; max-width: 88vw;
     }
     @media (max-width: 640px) {
+      .bottom-bar { max-width: 225px; }
+      .meter-wrap { width: 205px; height: 20px; }
       .club-card { padding: 6px 10px; }
       .club-card small { font-size: 10px; }
       .club-card strong { font-size: 14px; }
       .wind-box { padding: 6px 10px; }
-      .club-btn { padding: 6px 9px; font-size: 11px; }
-      #shotBtn { padding: 11px 32px; font-size: 18px; }
+      .club-btn { padding: 5px 7px; font-size: 10px; }
+      #shotBtn { padding: 8px 20px; font-size: 16px; }
+      .sub-btn { padding: 8px 8px; font-size: 10px; }
     }
   </style>
 </head>
@@ -121,7 +127,7 @@
     <div id="banner"></div>
 
     <div class="bottom-bar" id="controlsBar" style="visibility:hidden;">
-      <div id="phaseBadge">Drag screen (or W/A/S/D) to aim • Tap SHOT</div>
+      <div id="phaseBadge">Drag (or W/A/S/D) to aim • Tap SHOT</div>
       <div class="club-row">
         <button class="club-btn active" data-club="driver">Driver</button>
         <button class="club-btn" data-club="hybrid3">3-Hybrid</button>
@@ -137,8 +143,8 @@
         <div id="meterNeedle"></div>
       </div>
       <div class="btn-row">
-        <button class="sub-btn" id="camBtn">Course Map</button>
         <button id="shotBtn">SHOT</button>
+        <button class="sub-btn" id="camBtn">Map</button>
         <button class="sub-btn" id="resetBtn">Reset</button>
       </div>
     </div>
@@ -160,9 +166,10 @@
     let selectedClub = "driver";
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xb9dcff, 900, 2800);
+    scene.fog = new THREE.Fog(0xb9dcff, 950, 2900);
 
-    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 1.0, 3400);
+    // Wide 72-degree FOV for an expansive, panoramic resort feel
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 1.0, 3400);
     const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, logarithmicDepthBuffer: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -172,13 +179,18 @@
     renderer.toneMappingExposure = 1.12;
     document.body.appendChild(renderer.domElement);
 
-    // --- Procedural Canvas Textures (Pixar-vibrant stripes, sand, stone, sky, paw visor) ---
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    // Smooth, mipmapped, anisotropic procedural textures
     function makeTex(w, h, drawFn, repeat = 1) {
       const c = document.createElement("canvas");
       c.width = w; c.height = h;
       drawFn(c.getContext("2d"), w, h);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAniso;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
       if (repeat !== 1) {
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(repeat, repeat);
@@ -186,42 +198,47 @@
       return tex;
     }
 
-    // 1. Vibrant mowed-stripe fairway texture
+    // 1. Silky-smooth mowed-stripe fairway
     const fairwayTex = makeTex(256, 256, (ctx, w, h) => {
-      ctx.fillStyle = "#52b346"; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#68cb54"; ctx.fillRect(0, 0, w / 2, h);
-      for (let i = 0; i < 1800; i++) {
-        ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.06)" : "rgba(0,60,0,0.06)";
-        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 4);
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0.00, "#54b548");
+      g.addColorStop(0.47, "#54b548");
+      g.addColorStop(0.53, "#69cc55");
+      g.addColorStop(0.97, "#69cc55");
+      g.addColorStop(1.00, "#54b548");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 600; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.025)" : "rgba(0,60,0,0.025)";
+        ctx.fillRect(Math.random() * w, Math.random() * h, 4, 6);
+      }
+    }, 0.035);
+
+    // 2. Smooth rough texture
+    const roughTex = makeTex(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#3f8d42"; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 500; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(130,225,100,0.05)" : "rgba(15,50,15,0.05)";
+        ctx.fillRect(Math.random() * w, Math.random() * h, 4, 4);
       }
     }, 0.045);
 
-    // 2. Lush rough texture
-    const roughTex = makeTex(128, 128, (ctx, w, h) => {
-      ctx.fillStyle = "#3b873e"; ctx.fillRect(0, 0, w, h);
-      for (let i = 0; i < 1200; i++) {
-        ctx.fillStyle = Math.random() > 0.5 ? "rgba(120,220,90,0.12)" : "rgba(15,50,15,0.12)";
-        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 3);
-      }
-    }, 0.06);
-
-    // 3. Grainy golden bunker sand texture
+    // 3. Smooth golden bunker sand
     const sandTex = makeTex(128, 128, (ctx, w, h) => {
-      ctx.fillStyle = "#ebd399"; ctx.fillRect(0, 0, w, h);
-      for (let i = 0; i < 2000; i++) {
-        ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,250,225,0.22)" : "rgba(165,125,65,0.18)";
-        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      ctx.fillStyle = "#ecd69e"; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 700; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,250,225,0.08)" : "rgba(165,125,65,0.07)";
+        ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
       }
-    }, 0.08);
+    }, 0.05);
 
     // 4. Stacked stone wall texture
     const stoneWallTex = makeTex(256, 128, (ctx, w, h) => {
-      ctx.fillStyle = "#6c645a"; ctx.fillRect(0, 0, w, h);
-      const colors = ["#b8a995", "#9f917f", "#c9bca9", "#8c7f6f"];
+      ctx.fillStyle = "#766e63"; ctx.fillRect(0, 0, w, h);
+      const colors = ["#b8a995", "#a39583", "#c9bca9", "#928575"];
       for (let row = 0; row < 4; row++) {
         let x = (row % 2) * -18;
         while (x < w) {
-          const bw = 34 + Math.random() * 24;
+          const bw = 36 + Math.random() * 22;
           ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
           ctx.fillRect(x + 2, row * 32 + 2, bw - 4, 28);
           x += bw;
@@ -229,7 +246,7 @@
       }
     }, 4);
 
-    // 5. Sky dome gradient texture
+    // 5. Sky dome gradient
     const skyTex = makeTex(32, 256, (ctx, w, h) => {
       const g = ctx.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0.0, "#1d6fe8");
@@ -238,11 +255,10 @@
       g.addColorStop(1.0, "#f5e3c6");
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     });
-    const skyDome = new THREE.Mesh(
+    scene.add(new THREE.Mesh(
       new THREE.SphereGeometry(2800, 24, 16),
       new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
-    );
-    scene.add(skyDome);
+    ));
 
     // Fluffy drifting clouds
     const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88, fog: false });
@@ -261,7 +277,7 @@
       clouds.push(cg);
     }
 
-    // Bright sunny lighting
+    // Sunny desert lighting
     scene.add(new THREE.HemisphereLight(0xd9f0ff, 0x8a7248, 1.05));
     const sun = new THREE.DirectionalLight(0xfff1d0, 1.65);
     sun.position.set(280, 260, 180);
@@ -324,7 +340,7 @@
       [-53, 8], [-38, 18], [-22, 18], [-8, 10]
     ]), 0xffffff, 0.16, { map: fairwayTex });
 
-    // Stacked stone retaining walls (inspired by the photo)
+    // Stacked stone retaining walls
     const wallMeshMat = new THREE.MeshStandardMaterial({ map: stoneWallTex, roughness: 0.92 });
     [
       { x: 64 * S, z: 33 * S, rot: -0.62, len: 64 },
@@ -443,7 +459,7 @@
       scene.add(peak);
     });
 
-    // 8. Instanced Shrubs & Shared Cacti/Trees/Homes
+    // 8. Instanced Shrubs, All-Desert Saguaro Cacti (including former tree spots), & Homes
     const shrubCoords = [
       [78, 52], [58, 46], [42, 38], [22, 30], [0, 22], [-18, 33], [-42, 32],
       [-68, 22], [-74, -2], [-66, -24], [-22, -32], [2, -14], [24, -10], [44, 0], [62, 12]
@@ -462,37 +478,30 @@
     });
     scene.add(shrubInst);
 
-    const cactusMat = new THREE.MeshStandardMaterial({ color: 0x3b7a44, roughness: 0.9 });
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f3a });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e823c, roughness: 0.88 });
-    const houseWallMat = new THREE.MeshStandardMaterial({ color: 0xd9cbb8, roughness: 0.9 });
-    const houseRoofMat = new THREE.MeshStandardMaterial({ color: 0x9a5b42, roughness: 0.85 });
+    const cactusMat = new THREE.MeshStandardMaterial({ color: 0x3b7a44, roughness: 0.88 });
+    const cacTrunkGeo = new THREE.CylinderGeometry(0.68, 0.85, 7.8, 7);
+    const cacArmGeo = new THREE.CylinderGeometry(0.46, 0.52, 3.0, 6);
 
-    const cacTrunkGeo = new THREE.CylinderGeometry(0.65, 0.8, 7.0, 7);
-    const cacArmGeo = new THREE.CylinderGeometry(0.44, 0.5, 2.8, 6);
-    const treeTrunkGeo = new THREE.CylinderGeometry(0.9, 1.3, 7.5, 7);
-    const treeLeafGeo = new THREE.SphereGeometry(5.6, 9, 9);
-    const houseBodyGeo = new THREE.BoxGeometry(20, 8.5, 15);
-    const houseRoofGeo = new THREE.ConeGeometry(15.5, 5.2, 4);
-
+    // Combined cactus coordinates (original desert cacti + former tree locations)
     [
       [82, 30], [64, 54], [48, 44], [30, 34], [14, 26], [-8, 34], [-32, 38],
-      [-58, 30], [-74, 14], [-72, -14], [-12, -26], [8, -18], [32, -8], [52, 6], [68, 18]
+      [-58, 30], [-74, 14], [-72, -14], [-12, -26], [8, -18], [32, -8], [52, 6], [68, 18],
+      [-46, -30], [-28, -22], [14, -10], [38, 34], [-66, 6], [-20, 27], [12, 18], [-60, -24]
     ].forEach(([cx, cz]) => {
       const g = new THREE.Group();
-      const t = new THREE.Mesh(cacTrunkGeo, cactusMat); t.position.y = 3.5; t.castShadow = true; g.add(t);
-      const a1 = new THREE.Mesh(cacArmGeo, cactusMat); a1.position.set(1.2, 4.2, 0); a1.rotation.z = -0.55; g.add(a1);
-      const a2 = new THREE.Mesh(cacArmGeo, cactusMat); a2.position.set(-1.1, 3.4, 0); a2.rotation.z = 0.6; g.add(a2);
+      const t = new THREE.Mesh(cacTrunkGeo, cactusMat); t.position.y = 3.9; t.castShadow = true; g.add(t);
+      const a1 = new THREE.Mesh(cacArmGeo, cactusMat); a1.position.set(1.25, 4.6, 0); a1.rotation.z = -0.55; g.add(a1);
+      const a2 = new THREE.Mesh(cacArmGeo, cactusMat); a2.position.set(-1.15, 3.7, 0); a2.rotation.z = 0.6; g.add(a2);
+      const sc = 0.9 + ((Math.abs(cx * 7 + cz * 3) % 5) * 0.12);
+      g.scale.setScalar(sc);
       g.position.set(cx * S, 0, cz * S); g.rotation.y = (cx + cz) * 0.7;
       scene.add(g);
     });
 
-    [[-46,-30],[-28,-22],[14,-10],[38,34],[-66,6],[-20,27],[12,18],[-60,-24]].forEach(([tx, tz]) => {
-      const tr = new THREE.Mesh(treeTrunkGeo, trunkMat); tr.position.set(tx * S, 3.75, tz * S); tr.castShadow = true;
-      const lf = new THREE.Mesh(treeLeafGeo, leafMat); lf.position.set(tx * S, 9.2, tz * S); lf.castShadow = true;
-      scene.add(tr, lf);
-    });
-
+    const houseWallMat = new THREE.MeshStandardMaterial({ color: 0xd9cbb8, roughness: 0.9 });
+    const houseRoofMat = new THREE.MeshStandardMaterial({ color: 0x9a5b42, roughness: 0.85 });
+    const houseBodyGeo = new THREE.BoxGeometry(20, 8.5, 15);
+    const houseRoofGeo = new THREE.ConeGeometry(15.5, 5.2, 4);
     [[-52, 52], [-32, 57], [-12, 62], [10, 67], [32, 72]].forEach(([hx, hz]) => {
       const h = new THREE.Group();
       const b = new THREE.Mesh(houseBodyGeo, houseWallMat); b.position.y = 4.25; h.add(b);
@@ -538,7 +547,7 @@
     });
     scene.add(targetGroup);
 
-    // --- Upgraded Penny (Fluffy Maltipoo + Purple Paw-Print Visor + Bone Claw Club) ---
+    // Upgraded Penny (Fluffy Maltipoo + Purple Visor + Bone Claw Club)
     const dog = new THREE.Group();
     const furMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 });
     const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.15, metalness: 0.2 });
@@ -548,11 +557,9 @@
 
     const body = new THREE.Mesh(new THREE.SphereGeometry(1.12, 16, 16), furMat);
     body.scale.set(0.92, 1.28, 0.88); body.position.set(0, 1.55, 0); body.castShadow = true; dog.add(body);
-
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 16), furMat);
     head.position.set(0, 3.10, 0.15); head.castShadow = true; dog.add(head);
 
-    // Fluffy cheeks & wagging tail
     [-0.52, 0.52].forEach(cx => {
       const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), furMat);
       cheek.position.set(cx, 2.82, 0.55); dog.add(cheek);
@@ -560,19 +567,16 @@
     const tail = new THREE.Mesh(new THREE.SphereGeometry(0.48, 10, 10), furMat);
     tail.scale.set(0.8, 1.3, 0.8); tail.position.set(0, 1.35, -1.05); tail.rotation.x = -0.6; dog.add(tail);
 
-    // Fluffy floppy ears
     [-0.92, 0.92].forEach(ex => {
       const ear = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 12), furMat);
       ear.scale.set(0.75, 1.55, 0.85); ear.position.set(ex, 2.85, 0.1); dog.add(ear);
     });
 
-    // Purple visor with white paw print badge
     const visorBand = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.96, 0.34, 18), purpleMat);
     visorBand.position.set(0, 3.68, 0.18); dog.add(visorBand);
     const visorBrim = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.08, 18, 1, false, -0.8, 1.6), purpleMat);
     visorBrim.position.set(0, 3.58, 0.42); dog.add(visorBrim);
 
-    // Expressive eyes, nose & happy pink tongue
     [-0.28, 0.28].forEach(ex => {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), eyeMat);
       eye.position.set(ex, 3.16, 1.02); dog.add(eye);
@@ -582,7 +586,6 @@
     const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), pinkMat);
     tongue.scale.set(1, 0.5, 1.3); tongue.position.set(0, 2.70, 1.02); dog.add(tongue);
 
-    // Animated Purple & Silver Bone Claw Club Pivot
     const clubPivot = new THREE.Group();
     clubPivot.position.set(0.75, 1.95, 0.45);
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.6, 8), silverMat);
@@ -619,25 +622,25 @@
     cart.visible = false;
     scene.add(cart);
 
-    // Impact Particle System (sand spray or green grass divots!)
+    // Impact Particle System
     const particles = [];
     const partGeo = new THREE.SphereGeometry(0.18, 5, 5);
     const sandPartMat = new THREE.MeshBasicMaterial({ color: 0xf3d48b });
     const grassPartMat = new THREE.MeshBasicMaterial({ color: 0x5cd65c });
     function spawnImpactBurst(pos, isSand) {
       const mat = isSand ? sandPartMat : grassPartMat;
-      for (let i = 0; i < (isSand ? 28 : 16); i++) {
+      for (let i = 0; i < (isSand ? 26 : 14); i++) {
         const m = new THREE.Mesh(partGeo, mat);
         m.position.set(pos.x, pos.y + 0.2, pos.z);
         const ang = Math.random() * Math.PI * 2;
-        const spd = 4 + Math.random() * 12;
+        const spd = 3.5 + Math.random() * 10;
         scene.add(m);
         particles.push({
           mesh: m,
           vx: Math.cos(ang) * spd,
-          vy: 5 + Math.random() * 10,
+          vy: 4.5 + Math.random() * 8.5,
           vz: Math.sin(ang) * spd,
-          life: 0.7 + Math.random() * 0.4
+          life: 0.8 + Math.random() * 0.4
         });
       }
     }
@@ -806,7 +809,7 @@
       targetGroup.position.set(px, 0.45, pz);
       arcLine.visible = true;
       targetGroup.visible = true;
-      if (mode === "PLAY") phaseBadge.textContent = "Drag screen (or W/A/S/D) to aim • Tap SHOT";
+      if (mode === "PLAY") phaseBadge.textContent = "Drag (or W/A/S/D) to aim • Tap SHOT";
       updateHud();
     }
 
@@ -822,7 +825,7 @@
         cartProgress = 0;
         cart.visible = true;
         dog.visible = true;
-        phaseBadge.textContent = "Penny is driving along the cart path...";
+        phaseBadge.textContent = "Penny is cruising along the cart path...";
       } else {
         mode = "PLAY";
         aimYaw = Math.atan2(cupPos.x - ballPos.x, cupPos.z - ballPos.z);
@@ -848,7 +851,7 @@
       positionDogAndArc();
       if (mode !== "TITLE") {
         mode = "PLAY";
-        phaseBadge.textContent = "Drag screen (or W/A/S/D) to aim • Tap SHOT";
+        phaseBadge.textContent = "Drag (or W/A/S/D) to aim • Tap SHOT";
       }
     }
 
@@ -903,7 +906,7 @@
     document.getElementById("camBtn").addEventListener("click", (e) => {
       e.currentTarget.blur();
       overhead = !overhead;
-      e.currentTarget.textContent = overhead ? "Behind Penny" : "Course Map";
+      e.currentTarget.textContent = overhead ? "Penny" : "Map";
     });
 
     window.addEventListener("keydown", (e) => {
@@ -914,7 +917,6 @@
     });
     window.addEventListener("keyup", (e) => { keys[e.code] = false; keys[e.key.toLowerCase()] = false; });
 
-    // Unified Pointer Events for seamless Desktop Mouse + Mobile Touch-Drag Aiming
     renderer.domElement.addEventListener("pointerdown", (e) => {
       if (mode === "PLAY" && swingState === "IDLE") {
         draggingAim = true; lastPtrX = e.clientX; lastPtrY = e.clientY;
@@ -944,24 +946,21 @@
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
-      // Gentle cloud drift & happy tail wag
       for (let i = 0; i < clouds.length; i++) {
-        clouds[i].position.x += dt * 4.5;
+        clouds[i].position.x += dt * 3.2;
         if (clouds[i].position.x > 1000) clouds[i].position.x = -1000;
       }
-      tail.rotation.z = Math.sin(now * 0.008) * 0.35;
+      tail.rotation.z = Math.sin(now * 0.007) * 0.35;
 
-      // Club swing follow-through animation
       if (swingAnimT > 0) {
-        swingAnimT = Math.max(0, swingAnimT - dt * 2.2);
+        swingAnimT = Math.max(0, swingAnimT - dt * 1.6);
         clubPivot.rotation.x = Math.sin((1 - swingAnimT) * Math.PI) * -2.2;
       }
 
-      // Update impact particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life -= dt;
-        p.vy -= 22 * dt;
+        p.vy -= 18 * dt;
         p.mesh.position.x += p.vx * dt;
         p.mesh.position.y += p.vy * dt;
         p.mesh.position.z += p.vz * dt;
@@ -973,29 +972,31 @@
 
       if (mode === "PLAY" && swingState === "IDLE") {
         let changed = false;
-        if (keys["a"] || keys["KeyA"] || keys["ArrowLeft"])  { aimYaw += 1.2 * dt; changed = true; }
-        if (keys["d"] || keys["KeyD"] || keys["ArrowRight"]) { aimYaw -= 1.2 * dt; changed = true; }
-        if (keys["w"] || keys["KeyW"] || keys["ArrowUp"])    { aimPowerTrim = Math.min(1.0, aimPowerTrim + 0.75 * dt); changed = true; }
-        if (keys["s"] || keys["KeyS"] || keys["ArrowDown"])  { aimPowerTrim = Math.max(0.35, aimPowerTrim - 0.75 * dt); changed = true; }
+        if (keys["a"] || keys["KeyA"] || keys["ArrowLeft"])  { aimYaw += 1.05 * dt; changed = true; }
+        if (keys["d"] || keys["KeyD"] || keys["ArrowRight"]) { aimYaw -= 1.05 * dt; changed = true; }
+        if (keys["w"] || keys["KeyW"] || keys["ArrowUp"])    { aimPowerTrim = Math.min(1.0, aimPowerTrim + 0.65 * dt); changed = true; }
+        if (keys["s"] || keys["KeyS"] || keys["ArrowDown"])  { aimPowerTrim = Math.max(0.35, aimPowerTrim - 0.65 * dt); changed = true; }
         if (changed) positionDogAndArc();
       }
 
+      // Slower, smoother swing meter
       if (swingState === "POWER") {
-        barPos += 0.95 * barDir * dt;
+        barPos += 0.58 * barDir * dt;
         if (barPos >= 1.0) { barPos = 1.0; barDir = -1; }
         if (barPos <= 0.05) { barPos = 0.05; barDir = 1; }
         meterFill.style.width = `${barPos * 100}%`;
         meterFill.style.background = barPos > 0.85 ? "#ef4444" : "#facc15";
       } else if (swingState === "ACCURACY") {
-        const needleSpeed = barPos > 0.85 ? 3.4 : 2.2;
+        const needleSpeed = barPos > 0.85 ? 2.1 : 1.35;
         accVal += needleSpeed * accDir * dt;
         if (accVal >= 1) { accVal = 1; accDir = -1; }
         if (accVal <= -1) { accVal = -1; accDir = 1; }
         meterNeedle.style.left = `${(accVal + 1) * 50}%`;
       }
 
+      // Relaxed golf cart cruise
       if (mode === "CART") {
-        cartProgress += dt * 0.22;
+        cartProgress += dt * 0.13;
         const t = Math.min(1, cartProgress);
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         cartU = THREE.MathUtils.lerp(cartStartU, cartEndU, ease);
@@ -1019,7 +1020,7 @@
       }
 
       if (mode === "WALK") {
-        walkT += dt * 0.65;
+        walkT += dt * 0.48;
         const t = Math.min(1, walkT);
         const wx = THREE.MathUtils.lerp(walkStart.x, walkEnd.x, t);
         const wz = THREE.MathUtils.lerp(walkStart.z, walkEnd.z, t);
@@ -1033,19 +1034,21 @@
         }
       }
 
+      // Graceful 0.72x ball flight speed (identical distances, smoother to watch)
       if (mode === "MOVING") {
+        const physDt = dt * 0.72;
         shotTime += dt;
         if (ballPos.y > GROUND_Y || ballVel.y > 0) {
           const rvx = ballVel.x - wind.x;
           const rvz = ballVel.z - wind.z;
           const spd = Math.hypot(rvx, ballVel.y, rvz) || 0.01;
           const lift = Math.min(3.0, backSpin * 0.000014 * spd);
-          ballVel.x += (-0.0012 * spd * rvx + (-rvz / spd) * sideSpin * 0.00032) * dt;
-          ballVel.z += (-0.0012 * spd * rvz + (rvx / spd) * sideSpin * 0.00032) * dt;
-          ballVel.y += (-14.5 + lift) * dt;
-          ballPos.addScaledVector(ballVel, dt);
-          backSpin *= Math.pow(0.75, dt);
-          sideSpin *= Math.pow(0.75, dt);
+          ballVel.x += (-0.0012 * spd * rvx + (-rvz / spd) * sideSpin * 0.00032) * physDt;
+          ballVel.z += (-0.0012 * spd * rvz + (rvx / spd) * sideSpin * 0.00032) * physDt;
+          ballVel.y += (-14.5 + lift) * physDt;
+          ballPos.addScaledVector(ballVel, physDt);
+          backSpin *= Math.pow(0.75, physDt);
+          sideSpin *= Math.pow(0.75, physDt);
 
           if (ballPos.y <= GROUND_Y) {
             ballPos.y = GROUND_Y;
@@ -1068,10 +1071,10 @@
           ballPos.y = GROUND_Y;
           ballVel.y = 0;
           const rollBase = inBunker(ballPos.x, ballPos.z) ? 0.03 : inGreen(ballPos.x, ballPos.z) ? 0.42 : 0.12;
-          const damp = Math.pow(rollBase, dt);
+          const damp = Math.pow(rollBase, physDt);
           ballVel.x *= damp; ballVel.z *= damp;
-          ballPos.x += ballVel.x * dt;
-          ballPos.z += ballVel.z * dt;
+          ballPos.x += ballVel.x * physDt;
+          ballPos.z += ballVel.z * physDt;
         }
 
         ballMesh.position.copy(ballPos);
@@ -1088,27 +1091,27 @@
           mode = "PLAY";
           ballPos.copy(cupPos); ballMesh.position.copy(cupPos);
           showBanner(`Penny holed out in ${strokes} stroke${strokes > 1 ? "s" : ""}!`, 0);
-        } else if (shotTime > 7.5 || (ballPos.y <= GROUND_Y + 0.02 && Math.abs(ballVel.y) < 0.2 && horizSpeed < 2.2)) {
+        } else if (shotTime > 11.5 || (ballPos.y <= GROUND_Y + 0.02 && Math.abs(ballVel.y) < 0.2 && horizSpeed < 2.2)) {
           finishShot();
         }
       }
 
       if (mode === "TITLE") {
-        skyAngle += dt * 0.16;
+        skyAngle += dt * 0.12;
         desiredCam.set(Math.cos(skyAngle) * 260, 390, Math.sin(skyAngle) * 210 + 50);
         desiredLook.set(0, 0, 25);
         camera.position.lerp(desiredCam, 0.04);
         currentLookAt.lerp(desiredLook, 0.04);
       } else if (mode === "FLYOVER") {
-        flyT += dt / 2.2;
+        flyT += dt / 2.6;
         const ease = Math.min(1, flyT);
         desiredCam.set(ballPos.x - Math.sin(aimYaw) * 7.5, 3.8, ballPos.z - Math.cos(aimYaw) * 7.5);
         desiredLook.set(ballPos.x + Math.sin(aimYaw) * 120, 2.5, ballPos.z + Math.cos(aimYaw) * 120);
-        camera.position.lerp(desiredCam, 0.07 + ease * 0.08);
-        currentLookAt.lerp(desiredLook, 0.07 + ease * 0.08);
+        camera.position.lerp(desiredCam, 0.06 + ease * 0.07);
+        currentLookAt.lerp(desiredLook, 0.06 + ease * 0.07);
         if (flyT >= 1) {
           mode = "PLAY";
-          phaseBadge.textContent = "Drag screen (or W/A/S/D) to aim • Tap SHOT";
+          phaseBadge.textContent = "Drag (or W/A/S/D) to aim • Tap SHOT";
         }
       } else {
         if (mode === "CART") {
@@ -1127,8 +1130,8 @@
           desiredCam.set(ballPos.x - Math.sin(aimYaw) * 7.5, 3.8, ballPos.z - Math.cos(aimYaw) * 7.5);
           desiredLook.set(ballPos.x + Math.sin(aimYaw) * 120, 2.5, ballPos.z + Math.cos(aimYaw) * 120);
         }
-        camera.position.lerp(desiredCam, 0.10);
-        currentLookAt.lerp(desiredLook, 0.12);
+        camera.position.lerp(desiredCam, 0.08);
+        currentLookAt.lerp(desiredLook, 0.10);
       }
 
       camera.lookAt(currentLookAt);
