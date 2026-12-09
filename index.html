@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maltipoo Golf 3D — Clubhouse Hole</title>
+  <title>Maltipoo Golf 3D — Hole 18</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body { overflow: hidden; background: #1c2e1c; font-family: system-ui, -apple-system, sans-serif; color: #fff; }
@@ -64,7 +64,7 @@
   <div id="ui">
     <div class="top-bar">
       <div class="club-card">
-        <small>STROKES: <span id="strokes">0</span> • TO PIN: <span id="toPin">0 yds</span></small>
+        <small>HOLE 18 • STROKES: <span id="strokes">0</span> • TO PIN: <span id="toPin">0 yds</span></small>
         <strong id="clubLabel">Driver</strong>
       </div>
       <div class="wind-box">
@@ -109,19 +109,17 @@
     };
     let selectedClub = "driver";
 
-    // Scene, camera, renderer
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9bd3f5);
-    scene.fog = new THREE.Fog(0x9bd3f5, 140, 340);
+    scene.fog = new THREE.Fog(0x9bd3f5, 160, 380);
 
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 600);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 600);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.body.appendChild(renderer.domElement);
 
-    // Sunlit desert-course lighting
     scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x8d8267, 0.95));
     const sun = new THREE.DirectionalLight(0xfffbeb, 1.35);
     sun.position.set(50, 95, 45);
@@ -131,68 +129,101 @@
     sun.shadow.camera.top = 110; sun.shadow.camera.bottom = -110;
     scene.add(sun);
 
-    // Desert base ground (matches tan outer area of map)
+    // Desert base ground
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(300, 220),
+      new THREE.PlaneGeometry(340, 240),
       new THREE.MeshStandardMaterial({ color: 0xcbc2a9, roughness: 0.96 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    function makePatch(rx, rz, color, x, z, y, rotY = 0) {
-      const geo = new THREE.CircleGeometry(1, 36);
-      geo.rotateX(-Math.PI / 2);
-      geo.scale(rx, 1, rz);
-      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.92 }));
-      mesh.position.set(x, y, z);
-      mesh.rotation.y = rotY;
+    // Helper: create smooth organic 3D ground shape directly in (x, z) map coordinates
+    function makeSplineShape(points, color, yHeight) {
+      const vecs = points.map(([x, z]) => new THREE.Vector2(x, z));
+      const shape = new THREE.Shape();
+      shape.moveTo(vecs[0].x, vecs[0].y);
+      shape.splineThru([...vecs.slice(1), vecs[0]]);
+      const geo = new THREE.ShapeGeometry(shape, 40);
+      // rotateX(+PI/2) maps 2D (x, y) directly to 3D (x, z) with no mirroring!
+      geo.rotateX(Math.PI / 2);
+      const mesh = new THREE.Mesh(
+        geo,
+        new THREE.MeshStandardMaterial({ color, roughness: 0.92, side: THREE.DoubleSide })
+      );
+      mesh.position.y = yHeight;
       mesh.receiveShadow = true;
       scene.add(mesh);
       return mesh;
     }
 
-    // 1. Dark green rough corridor from bottom-right tee to upper-left green
-    makePatch(12, 6,  0x468852,  68,  38, 0.04,  0.55); // Tee area (bottom right)
-    makePatch(32, 13, 0x468852,  32,  18, 0.04,  0.52); // First landing rough
-    makePatch(28, 16, 0x468852, -16,   6, 0.04, -0.35); // Approach rough
-    makePatch(24, 15, 0x468852, -46,  -2, 0.04,  0.45); // Green surround (dark green)
+    // 1. Continuous Hole 18 Dark Green Rough (exact silhouette from map)
+    makeSplineShape([
+      [74, 46], [78, 41], [68, 32], [58, 22], [44, 10], [22, -2], [10, -2],
+      [2, 3], [-6, -5], [-20, -14], [-34, -12], [-50, -14], [-60, -7],
+      [-65, 2], [-58, 12], [-42, 22], [-24, 27], [-10, 16], [4, 11],
+      [24, 21], [48, 35], [60, 38]
+    ], 0x468852, 0.04);
 
-    // 2. Lighter green fairway strips
-    makePatch(26, 8.5, 0x79b473,  32,  18, 0.07,  0.52); // Tee shot fairway
-    makePatch(20, 10,  0x79b473, -18,   6, 0.07, -0.32); // Approach fairway
+    // 2. First Fairway (bottom-right tee running northwest to the neck)
+    makeSplineShape([
+      [56, 30], [52, 22], [38, 11], [20, 2], [11, 2], [10, 8], [26, 17], [46, 29]
+    ], 0x79b473, 0.08);
 
-    // 3. Putting green (dark/lush green between the two sand traps beneath clubhouse)
-    const cupPos = new THREE.Vector3(-54, 0.12, -5);
-    makePatch(11, 7.5, 0x5ca361, cupPos.x, cupPos.z, 0.10, 0.55);
+    // 3. Second Fairway (curving around south of the lake up to the green)
+    makeSplineShape([
+      [-2, 4], [-10, -3], [-20, 2], [-30, 10], [-44, 8], [-55, 1],
+      [-53, 8], [-38, 18], [-22, 18], [-8, 10]
+    ], 0x79b473, 0.08);
 
-    // 4. Two sand traps flanking the green
-    const bunkers = [
-      { x: -65, z: -2, rx: 5.5, rz: 4.0 }, // Left/back greenside bunker
-      { x: -40, z: 10, rx: 6.5, rz: 4.5 }  // Front-left/south bunker
+    // 4. Putting Green (dark/lush green tucked between the two sand traps beneath clubhouse)
+    const cupPos = new THREE.Vector3(-54, 0.14, -2);
+    makeSplineShape([
+      [-58, -6], [-52, -7], [-47, -2], [-49, 3], [-55, 3], [-60, -1]
+    ], 0x529958, 0.12);
+
+    // 5. Large Blue Lake (between approach, green, and clubhouse)
+    const lakePts = [
+      [-55, -18], [-44, -28], [-30, -24], [-22, -12],
+      [-22, 1], [-32, 3], [-44, -4], [-55, -11]
     ];
-    bunkers.forEach(b => makePatch(b.rx, b.rz, 0xf2e3b6, b.x, b.z, 0.11, 0.3));
+    makeSplineShape(lakePts, 0x3b6588, 0.10);
 
-    // 5. Large blue lake between the approach, green, and clubhouse
-    const lake = { x: -34, z: -15, rx: 19, rz: 13 };
-    makePatch(lake.rx, lake.rz, 0x3b6588, lake.x, lake.z, 0.09, -0.25);
+    // 6. Two Sand Traps flanking the green (exact positions from map)
+    const bunkerLeft = [[-64, -2], [-60, -3], [-59, 4], [-63, 5]];
+    const bunkerSouth = [[-40, 13], [-34, 15], [-31, 21], [-37, 22], [-41, 17]];
+    makeSplineShape(bunkerLeft, 0xf2e3b6, 0.13);
+    makeSplineShape(bunkerSouth, 0xf2e3b6, 0.13);
 
-    // 6. Clubhouse above the green & lake (dark brown L-shaped building)
+    // 7. White Cart Path ribbon (north of 1st fairway -> crosses neck -> wraps south & up to Clubhouse)
+    const pathPts = [
+      [72, 36], [56, 20], [34, 6], [14, -3], [2, 6],
+      [-14, 18], [-26, 29], [-46, 22], [-66, 6], [-62, -14], [-52, -36]
+    ].map(([x, z]) => new THREE.Vector3(x, 0.15, z));
+    const pathCurve = new THREE.CatmullRomCurve3(pathPts);
+    const pathTube = new THREE.Mesh(
+      new THREE.TubeGeometry(pathCurve, 80, 0.65, 6, false),
+      new THREE.MeshStandardMaterial({ color: 0xf1ede4, roughness: 0.9 })
+    );
+    pathTube.scale.y = 0.15;
+    scene.add(pathTube);
+
+    // 8. Clubhouse (dark brown L-shaped building at top-left above lake & green)
     const clubMat = new THREE.MeshStandardMaterial({ color: 0x5c3a2e, roughness: 0.85 });
     const chMain = new THREE.Mesh(new THREE.BoxGeometry(24, 5, 9), clubMat);
-    chMain.position.set(-54, 2.5, -40); chMain.rotation.y = 0.65; chMain.castShadow = true;
+    chMain.position.set(-54, 2.5, -42); chMain.rotation.y = 0.65; chMain.castShadow = true;
     const chWing = new THREE.Mesh(new THREE.BoxGeometry(16, 4.5, 8), clubMat);
-    chWing.position.set(-40, 2.25, -42); chWing.rotation.y = -0.65; chWing.castShadow = true;
+    chWing.position.set(-40, 2.25, -44); chWing.rotation.y = -0.65; chWing.castShadow = true;
     scene.add(chMain, chWing);
 
-    // Scattered stylized trees
+    // Scattered trees matching map
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f3a });
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.9 });
-    [[-46,-29],[-24,-22],[8,-10],[38,34],[-66,10],[-20,24]].forEach(([tx, tz]) => {
+    [[-46,-30],[-28,-22],[14,-10],[38,34],[-66,6],[-20,27],[12,18]].forEach(([tx, tz]) => {
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3, 8), trunkMat);
       trunk.position.set(tx, 1.5, tz); trunk.castShadow = true;
-      const leaves = new THREE.Mesh(new THREE.SphereGeometry(2.3, 10, 10), leafMat);
-      leaves.position.set(tx, 3.8, tz); leaves.castShadow = true;
+      const leaves = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 10), leafMat);
+      leaves.position.set(tx, 3.7, tz); leaves.castShadow = true;
       scene.add(trunk, leaves);
     });
 
@@ -260,7 +291,7 @@
 
     // Ball & trajectory preview
     const ballMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.3, 16, 16),
+      new THREE.SphereGeometry(0.32, 16, 16),
       new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
     );
     ballMesh.castShadow = true; scene.add(ballMesh);
@@ -269,14 +300,30 @@
     const arcLine = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0xfef08a }));
     scene.add(arcLine);
 
+    // Point-in-polygon helper for exact lake & bunker collision
+    function pointInPoly(x, z, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], zi = poly[i][1];
+        const xj = poly[j][0], zj = poly[j][1];
+        const intersect = ((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function inBunker(x, z) {
+      return pointInPoly(x, z, bunkerLeft) || pointInPoly(x, z, bunkerSouth);
+    }
+
     // State
-    const teePos = new THREE.Vector3(68, 0.3, 38);
+    const teePos = new THREE.Vector3(70, 0.32, 40);
     let ballPos = teePos.clone();
     let lastSafePos = teePos.clone();
     let ballVel = new THREE.Vector3();
     let backSpin = 0, sideSpin = 0;
     let moving = false, overhead = false, strokes = 0;
-    let aimYaw = Math.atan2(32 - teePos.x, 18 - teePos.z);
+    let aimYaw = Math.atan2(26 - teePos.x, 12 - teePos.z);
     let wind = new THREE.Vector3(-2.5, 0, 1.8);
     let swingState = "IDLE";
     let powerVal = 0, powerDir = 1, accVal = 0, accDir = 1;
@@ -301,23 +348,9 @@
       });
     });
 
-    function inLake(x, z) {
-      const dx = (x - lake.x) / lake.rx;
-      const dz = (z - lake.z) / lake.rz;
-      return dx * dx + dz * dz <= 1;
-    }
-
-    function inBunker(x, z) {
-      return bunkers.some(b => {
-        const dx = (x - b.x) / b.rx;
-        const dz = (z - b.z) / b.rz;
-        return dx * dx + dz * dz <= 1;
-      });
-    }
-
     function updateHud() {
       strokesEl.textContent = strokes;
-      toPinEl.textContent = `${Math.round(ballPos.distanceTo(cupPos) * 3.2)} yds`;
+      toPinEl.textContent = `${Math.round(ballPos.distanceTo(cupPos) * 3.4)} yds`;
       const spd = (Math.hypot(wind.x, wind.z) * 2.8).toFixed(1);
       windSpeedEl.textContent = spd;
       windArrowEl.style.transform = `rotate(${(Math.atan2(wind.x, -wind.z) * 180) / Math.PI}deg)`;
@@ -343,7 +376,7 @@
         if (t > 0.2 && py <= 0.2) break;
       }
       arcGeo.setFromPoints(pts);
-      targetGroup.position.set(lx, 0.15, lz);
+      targetGroup.position.set(lx, 0.18, lz);
       updateHud();
     }
 
@@ -355,7 +388,7 @@
       moving = false; swingState = "IDLE";
       meterFill.style.width = "0%"; meterNeedle.style.display = "none";
       banner.style.display = "none";
-      aimYaw = Math.atan2(32 - teePos.x, 18 - teePos.z);
+      aimYaw = Math.atan2(26 - teePos.x, 12 - teePos.z);
       wind.set((Math.random() - 0.5) * 6, 0, (Math.random() - 0.5) * 6);
       arcLine.visible = true; targetGroup.visible = true;
       positionDogAndArc();
@@ -435,7 +468,7 @@
       }
 
       if (moving) {
-        if (ballPos.y > 0.31 || ballVel.y > 0) {
+        if (ballPos.y > 0.33 || ballVel.y > 0) {
           const rvx = ballVel.x - wind.x;
           const rvz = ballVel.z - wind.z;
           const spd = Math.hypot(rvx, ballVel.y, rvz) || 0.01;
@@ -444,9 +477,9 @@
           ballVel.y += (-14.5 + backSpin * 0.00016 * spd) * dt;
           ballPos.addScaledVector(ballVel, dt);
 
-          if (ballPos.y <= 0.3) {
-            ballPos.y = 0.3;
-            if (inLake(ballPos.x, ballPos.z)) {
+          if (ballPos.y <= 0.32) {
+            ballPos.y = 0.32;
+            if (pointInPoly(ballPos.x, ballPos.z, lakePts)) {
               moving = false;
               strokes++;
               ballPos.copy(lastSafePos);
@@ -478,7 +511,7 @@
           ballPos.copy(cupPos); ballMesh.position.copy(cupPos);
           banner.textContent = `Holed out in ${strokes} stroke${strokes > 1 ? "s" : ""}!`;
           banner.style.display = "block";
-        } else if (ballPos.y <= 0.31 && ballVel.length() < 0.25) {
+        } else if (ballPos.y <= 0.33 && ballVel.length() < 0.25) {
           moving = false;
           aimYaw = Math.atan2(cupPos.x - ballPos.x, cupPos.z - ballPos.z);
           arcLine.visible = true; targetGroup.visible = true;
@@ -486,15 +519,14 @@
         }
       }
 
-      // Smooth camera tracking
       const desiredCam = new THREE.Vector3();
       const lookAt = new THREE.Vector3();
       if (moving) {
         desiredCam.set(ballPos.x + 14, ballPos.y + 12, ballPos.z + 18);
         lookAt.copy(ballPos);
       } else if (overhead) {
-        desiredCam.set(0, 125, 18);
-        lookAt.set(0, 0, 2);
+        desiredCam.set(4, 138, 12);
+        lookAt.set(4, 0, 2);
       } else {
         desiredCam.set(
           ballPos.x - Math.sin(aimYaw) * 16,
