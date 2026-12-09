@@ -3,59 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maltipoo Golf 3D</title>
+  <title>Maltipoo Golf 3D — Clubhouse Hole</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body { overflow: hidden; background: #1c3b1c; font-family: system-ui, -apple-system, sans-serif; color: #fff; }
+    body { overflow: hidden; background: #1c2e1c; font-family: system-ui, -apple-system, sans-serif; color: #fff; }
     #ui {
       position: fixed; inset: 0; pointer-events: none;
       display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .club-card {
-      background: rgba(15, 23, 42, 0.78); border: 2px solid #9333ea;
+      background: rgba(15, 23, 42, 0.82); border: 2px solid #9333ea;
       border-radius: 12px; padding: 8px 14px; backdrop-filter: blur(4px);
     }
-    .club-card small { display: block; font-size: 10px; letter-spacing: 1px; color: #cbd5e1; }
+    .club-card small { display: block; font-size: 11px; letter-spacing: 0.5px; color: #cbd5e1; }
     .club-card strong { font-size: 16px; color: #fff; }
     .wind-box {
-      background: rgba(15, 23, 42, 0.78); border: 2px solid #facc15;
+      background: rgba(15, 23, 42, 0.82); border: 2px solid #facc15;
       border-radius: 12px; padding: 8px 14px; text-align: center;
     }
-    #windArrow { font-size: 24px; color: #facc15; display: inline-block; transition: transform 0.3s; }
-    #windSpeed { font-weight: 800; font-size: 16px; }
+    #windArrow { font-size: 22px; color: #facc15; display: inline-block; transition: transform 0.3s; }
+    #windSpeed { font-weight: 800; font-size: 15px; }
     .bottom-bar {
-      display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto;
     }
+    .club-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .club-btn {
+      background: rgba(15, 23, 42, 0.85); color: #e2e8f0; border: 2px solid #64748b;
+      border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .club-btn.active { background: #facc15; color: #1e293b; border-color: #fff; }
     .meter-wrap {
-      width: 300px; height: 20px; background: rgba(0,0,0,0.72);
+      width: 300px; height: 20px; background: rgba(0,0,0,0.75);
       border: 2px solid #fff; border-radius: 10px; position: relative; overflow: hidden;
     }
-    #meterSweet {
-      position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: #22c55e;
-    }
-    #meterFill {
-      position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #facc15;
-    }
-    #meterNeedle {
-      position: absolute; top: 0; bottom: 0; width: 4px; background: #fff; left: 50%; display: none;
-    }
+    #meterSweet { position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: #22c55e; }
+    #meterFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #facc15; }
+    #meterNeedle { position: absolute; top: 0; bottom: 0; width: 4px; background: #fff; left: 50%; display: none; }
     .btn-row { display: flex; gap: 10px; align-items: center; }
     #shotBtn {
       background: linear-gradient(180deg, #fde047, #f59e0b);
       border: 3px solid #fff; border-radius: 18px;
-      color: #451a03; font-size: 22px; font-weight: 900; letter-spacing: 1px;
-      padding: 10px 38px; cursor: pointer; box-shadow: 0 6px 0 #b45309;
+      color: #451a03; font-size: 20px; font-weight: 900; letter-spacing: 1px;
+      padding: 8px 34px; cursor: pointer; box-shadow: 0 5px 0 #b45309;
     }
-    #shotBtn:active { transform: translateY(3px); box-shadow: 0 3px 0 #b45309; }
+    #shotBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b45309; }
     .sub-btn {
       background: rgba(15, 23, 42, 0.85); color: #fff; border: 2px solid #94a3b8;
-      border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer;
+      border-radius: 12px; padding: 9px 12px; font-weight: 700; cursor: pointer; font-size: 12px;
     }
     #banner {
-      position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(15, 23, 42, 0.88); border: 2px solid #facc15;
-      padding: 16px 28px; border-radius: 14px; font-size: 22px; font-weight: 800;
+      position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.9); border: 2px solid #facc15;
+      padding: 16px 28px; border-radius: 14px; font-size: 20px; font-weight: 800;
       display: none; text-align: center;
     }
   </style>
@@ -64,30 +64,36 @@
   <div id="ui">
     <div class="top-bar">
       <div class="club-card">
-        <small>SAND WEDGE • STROKES: <span id="strokes">0</span></small>
-        <strong>3 Bone Claw</strong>
+        <small>STROKES: <span id="strokes">0</span> • TO PIN: <span id="toPin">0 yds</span></small>
+        <strong id="clubLabel">Driver</strong>
       </div>
       <div class="wind-box">
         <div id="windArrow">⬆</div>
-        <div id="windSpeed">16.0</div>
+        <div id="windSpeed">8.5</div>
       </div>
     </div>
 
     <div id="banner"></div>
 
     <div class="bottom-bar">
+      <div class="club-row">
+        <button class="club-btn active" data-club="driver">Driver</button>
+        <button class="club-btn" data-club="iron7">7-Iron</button>
+        <button class="club-btn" data-club="sw">Bone Claw SW</button>
+        <button class="club-btn" data-club="putter">Putter</button>
+      </div>
       <div class="meter-wrap">
         <div id="meterFill"></div>
         <div id="meterSweet"></div>
         <div id="meterNeedle"></div>
       </div>
       <div class="btn-row">
-        <button class="sub-btn" id="camBtn">Overhead View</button>
+        <button class="sub-btn" id="camBtn">Course Map</button>
         <button id="shotBtn">SHOT</button>
         <button class="sub-btn" id="resetBtn">Reset</button>
       </div>
       <div style="font-size:12px; text-shadow:0 1px 3px #000;">
-        Use <strong>← / →</strong> to aim • Click <strong>SHOT</strong> (or SPACE): 1st Power → 2nd Accuracy
+        <strong>← / →</strong> to aim • <strong>SHOT</strong> (or SPACE): 1st Power → 2nd Accuracy
       </div>
     </div>
   </div>
@@ -95,258 +101,282 @@
   <script type="module">
     import * as THREE from "https://unpkg.com/three@0.170.0/build/three.module.js";
 
+    const CLUBS = {
+      driver: { name: "Driver",       speed: 44, loft: 0.30, backSpin: 2500, sideMult: 1.3 },
+      iron7:  { name: "7-Iron",       speed: 33, loft: 0.48, backSpin: 6500, sideMult: 1.0 },
+      sw:     { name: "Bone Claw SW", speed: 23, loft: 0.72, backSpin: 9500, sideMult: 0.7 },
+      putter: { name: "Putter",       speed: 14, loft: 0.02, backSpin: 200,  sideMult: 0.1 }
+    };
+    let selectedClub = "driver";
+
     // Scene, camera, renderer
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x87ceeb);
-    scene.fog = new THREE.Fog(0x87ceeb, 90, 240);
+    scene.background = new THREE.Color(0x9bd3f5);
+    scene.fog = new THREE.Fog(0x9bd3f5, 140, 340);
 
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 400);
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 600);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.body.appendChild(renderer.domElement);
 
-    // Sunlit mobile-game lighting
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3f7f2c, 0.95));
+    // Sunlit desert-course lighting
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x8d8267, 0.95));
     const sun = new THREE.DirectionalLight(0xfffbeb, 1.35);
-    sun.position.set(35, 65, 30);
+    sun.position.set(50, 95, 45);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -60; sun.shadow.camera.right = 60;
-    sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60;
+    sun.shadow.camera.left = -110; sun.shadow.camera.right = 110;
+    sun.shadow.camera.top = 110; sun.shadow.camera.bottom = -110;
     scene.add(sun);
 
-    // Procedural striped fairway texture
-    const texCanvas = document.createElement("canvas");
-    texCanvas.width = 512; texCanvas.height = 512;
-    const tctx = texCanvas.getContext("2d");
-    for (let i = 0; i < 16; i++) {
-      tctx.fillStyle = i % 2 === 0 ? "#64b648" : "#56a33c";
-      tctx.fillRect(0, i * 32, 512, 32);
-    }
-    const fairwayTex = new THREE.CanvasTexture(texCanvas);
-    fairwayTex.wrapS = fairwayTex.wrapT = THREE.RepeatWrapping;
-    fairwayTex.repeat.set(4, 8);
-
-    // Terrain mesh
-    const terrainGeo = new THREE.PlaneGeometry(140, 180, 48, 64);
-    terrainGeo.rotateX(-Math.PI / 2);
-    const terrain = new THREE.Mesh(
-      terrainGeo,
-      new THREE.MeshStandardMaterial({ map: fairwayTex, roughness: 0.9 })
+    // Desert base ground (matches tan outer area of map)
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(300, 220),
+      new THREE.MeshStandardMaterial({ color: 0xcbc2a9, roughness: 0.96 })
     );
-    terrain.receiveShadow = true;
-    scene.add(terrain);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
 
-    // Helper for stylized bunkers & green
-    function makeOvalPatch(rx, rz, color, x, z, y = 0.04) {
-      const geo = new THREE.CircleGeometry(1, 32);
+    function makePatch(rx, rz, color, x, z, y, rotY = 0) {
+      const geo = new THREE.CircleGeometry(1, 36);
       geo.rotateX(-Math.PI / 2);
       geo.scale(rx, 1, rz);
-      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.95 }));
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.92 }));
       mesh.position.set(x, y, z);
+      mesh.rotation.y = rotY;
       mesh.receiveShadow = true;
       scene.add(mesh);
       return mesh;
     }
 
-    // Tee/foreground bunker, greenside bunker, and putting green
-    makeOvalPatch(8.5, 6.5, 0xe6d3a7, 0, 28, 0.05);
-    makeOvalPatch(11, 7.5, 0xe6d3a7, -14, -28, 0.05);
-    makeOvalPatch(13, 12, 0x7ed957, 4, -30, 0.06);
+    // 1. Dark green rough corridor from bottom-right tee to upper-left green
+    makePatch(12, 6,  0x468852,  68,  38, 0.04,  0.55); // Tee area (bottom right)
+    makePatch(32, 13, 0x468852,  32,  18, 0.04,  0.52); // First landing rough
+    makePatch(28, 16, 0x468852, -16,   6, 0.04, -0.35); // Approach rough
+    makePatch(24, 15, 0x468852, -46,  -2, 0.04,  0.45); // Green surround (dark green)
 
-    // Stone wall obstacle on the left (inspired by screenshot)
-    const wall = new THREE.Mesh(
-      new THREE.BoxGeometry(16, 2.2, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.95 })
-    );
-    wall.position.set(-16, 1.1, 2);
-    wall.rotation.y = 0.65;
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    scene.add(wall);
+    // 2. Lighter green fairway strips
+    makePatch(26, 8.5, 0x79b473,  32,  18, 0.07,  0.52); // Tee shot fairway
+    makePatch(20, 10,  0x79b473, -18,   6, 0.07, -0.32); // Approach fairway
+
+    // 3. Putting green (dark/lush green between the two sand traps beneath clubhouse)
+    const cupPos = new THREE.Vector3(-54, 0.12, -5);
+    makePatch(11, 7.5, 0x5ca361, cupPos.x, cupPos.z, 0.10, 0.55);
+
+    // 4. Two sand traps flanking the green
+    const bunkers = [
+      { x: -65, z: -2, rx: 5.5, rz: 4.0 }, // Left/back greenside bunker
+      { x: -40, z: 10, rx: 6.5, rz: 4.5 }  // Front-left/south bunker
+    ];
+    bunkers.forEach(b => makePatch(b.rx, b.rz, 0xf2e3b6, b.x, b.z, 0.11, 0.3));
+
+    // 5. Large blue lake between the approach, green, and clubhouse
+    const lake = { x: -34, z: -15, rx: 19, rz: 13 };
+    makePatch(lake.rx, lake.rz, 0x3b6588, lake.x, lake.z, 0.09, -0.25);
+
+    // 6. Clubhouse above the green & lake (dark brown L-shaped building)
+    const clubMat = new THREE.MeshStandardMaterial({ color: 0x5c3a2e, roughness: 0.85 });
+    const chMain = new THREE.Mesh(new THREE.BoxGeometry(24, 5, 9), clubMat);
+    chMain.position.set(-54, 2.5, -40); chMain.rotation.y = 0.65; chMain.castShadow = true;
+    const chWing = new THREE.Mesh(new THREE.BoxGeometry(16, 4.5, 8), clubMat);
+    chWing.position.set(-40, 2.25, -42); chWing.rotation.y = -0.65; chWing.castShadow = true;
+    scene.add(chMain, chWing);
+
+    // Scattered stylized trees
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f3a });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.9 });
+    [[-46,-29],[-24,-22],[8,-10],[38,34],[-66,10],[-20,24]].forEach(([tx, tz]) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3, 8), trunkMat);
+      trunk.position.set(tx, 1.5, tz); trunk.castShadow = true;
+      const leaves = new THREE.Mesh(new THREE.SphereGeometry(2.3, 10, 10), leafMat);
+      leaves.position.set(tx, 3.8, tz); leaves.castShadow = true;
+      scene.add(trunk, leaves);
+    });
 
     // Cup & Flagstick
-    const cupPos = new THREE.Vector3(4, 0.07, -30);
     const cupMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(0.55, 0.55, 0.15, 20),
       new THREE.MeshBasicMaterial({ color: 0x111111 })
     );
-    cupMesh.position.copy(cupPos);
-    scene.add(cupMesh);
+    cupMesh.position.copy(cupPos); scene.add(cupMesh);
 
     const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.08, 7.5, 10),
+      new THREE.CylinderGeometry(0.09, 0.09, 8, 10),
       new THREE.MeshStandardMaterial({ color: 0xffffff })
     );
-    pole.position.set(cupPos.x, 3.75, cupPos.z);
-    pole.castShadow = true;
-    scene.add(pole);
+    pole.position.set(cupPos.x, 4, cupPos.z); pole.castShadow = true; scene.add(pole);
 
     const flag = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 1.2, 0.08),
+      new THREE.BoxGeometry(2.4, 1.3, 0.1),
       new THREE.MeshStandardMaterial({ color: 0xef4444 })
     );
-    flag.position.set(cupPos.x + 1.1, 6.7, cupPos.z);
-    scene.add(flag);
+    flag.position.set(cupPos.x + 1.2, 7.2, cupPos.z); scene.add(flag);
 
-    // Concentric Target Rings (Blue, Yellow, Red)
+    // Concentric Target Rings
     const targetGroup = new THREE.Group();
     [
-      { r1: 3.4, r2: 4.5, c: 0x3b82f6 },
-      { r1: 2.0, r2: 3.3, c: 0xfacc15 },
-      { r1: 0.6, r2: 1.9, c: 0xef4444 }
+      { r1: 3.0, r2: 4.0, c: 0x3b82f6 },
+      { r1: 1.8, r2: 2.9, c: 0xfacc15 },
+      { r1: 0.5, r2: 1.7, c: 0xef4444 }
     ].forEach(ring => {
       const g = new THREE.RingGeometry(ring.r1, ring.r2, 32);
       g.rotateX(-Math.PI / 2);
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: ring.c, transparent: true, opacity: 0.85 }));
-      targetGroup.add(m);
+      targetGroup.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: ring.c, transparent: true, opacity: 0.85 })));
     });
-    targetGroup.position.set(cupPos.x, 0.12, cupPos.z);
     scene.add(targetGroup);
 
-    // Procedural 3D White Maltipoo Golfer with Visor & Bone Claw Sand Wedge
+    // White Maltipoo Golfer with Blue Visor & Bone Claw Club
     const dog = new THREE.Group();
     const furMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-    const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 });
-    const visorMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 });
-
-    const body = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 16), furMat);
-    body.scale.set(0.9, 1.25, 0.85); body.position.set(0, 1.5, 0); body.castShadow = true;
-    dog.add(body);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 16), furMat);
-    head.position.set(0, 3.1, 0.15); head.castShadow = true;
-    dog.add(head);
-
-    [-0.85, 0.85].forEach(ex => {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), furMat);
-      ear.scale.set(0.7, 1.4, 0.8); ear.position.set(ex, 2.9, 0.1);
-      dog.add(ear);
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 16), furMat);
+    body.scale.set(0.9, 1.25, 0.85); body.position.set(0, 1.5, 0); body.castShadow = true; dog.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.92, 16, 16), furMat);
+    head.position.set(0, 3.05, 0.15); head.castShadow = true; dog.add(head);
+    [-0.82, 0.82].forEach(ex => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), furMat);
+      ear.scale.set(0.7, 1.4, 0.8); ear.position.set(ex, 2.85, 0.1); dog.add(ear);
     });
-
-    const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.98, 0.25, 16), visorMat);
-    visor.position.set(0, 3.75, 0.2);
-    dog.add(visor);
-
-    [-0.3, 0.3].forEach(ex => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), darkMat);
-      eye.position.set(ex, 3.2, 1.0); dog.add(eye);
+    const visor = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.9, 0.96, 0.25, 16),
+      new THREE.MeshStandardMaterial({ color: 0x2563eb })
+    );
+    visor.position.set(0, 3.7, 0.2); dog.add(visor);
+    [-0.28, 0.28].forEach(ex => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), darkMat);
+      eye.position.set(ex, 3.15, 0.98); dog.add(eye);
     });
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), darkMat);
-    nose.position.set(0, 2.95, 1.08); dog.add(nose);
-
-    // Bone Claw Sand Wedge
-    const clubGroup = new THREE.Group();
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), darkMat);
+    nose.position.set(0, 2.9, 1.05); dog.add(nose);
     const shaft = new THREE.Mesh(
       new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8),
       new THREE.MeshStandardMaterial({ color: 0x6d28d9 })
     );
-    shaft.position.set(0, -1.1, 0);
-    const clubHead = new THREE.Mesh(
-      new THREE.BoxGeometry(0.65, 0.35, 0.25),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
-    );
-    clubHead.position.set(0.25, -2.4, 0);
-    clubGroup.add(shaft, clubHead);
-    clubGroup.position.set(0.9, 2.1, 0.4);
-    clubGroup.rotation.z = 0.35;
-    dog.add(clubGroup);
-
+    shaft.position.set(0.95, 1.1, 0.4); shaft.rotation.z = 0.35; dog.add(shaft);
     scene.add(dog);
 
-    // Golf Ball
+    // Ball & trajectory preview
     const ballMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.28, 16, 16),
+      new THREE.SphereGeometry(0.3, 16, 16),
       new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
     );
-    ballMesh.castShadow = true;
-    scene.add(ballMesh);
+    ballMesh.castShadow = true; scene.add(ballMesh);
 
-    // Aim trajectory preview line
-    const arcMat = new THREE.LineBasicMaterial({ color: 0xfef08a });
     const arcGeo = new THREE.BufferGeometry();
-    const arcLine = new THREE.Line(arcGeo, arcMat);
+    const arcLine = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0xfef08a }));
     scene.add(arcLine);
 
-    // Game state
-    let ballPos = new THREE.Vector3(0, 0.28, 28);
+    // State
+    const teePos = new THREE.Vector3(68, 0.3, 38);
+    let ballPos = teePos.clone();
+    let lastSafePos = teePos.clone();
     let ballVel = new THREE.Vector3();
     let backSpin = 0, sideSpin = 0;
     let moving = false, overhead = false, strokes = 0;
-    let aimYaw = Math.atan2(cupPos.x - ballPos.x, cupPos.z - ballPos.z);
-    let wind = new THREE.Vector3(-4.5, 0, -2.5);
-
-    let swingState = "IDLE"; // IDLE | POWER | ACCURACY
-    let powerVal = 0, powerDir = 1;
-    let accVal = 0, accDir = 1;
+    let aimYaw = Math.atan2(32 - teePos.x, 18 - teePos.z);
+    let wind = new THREE.Vector3(-2.5, 0, 1.8);
+    let swingState = "IDLE";
+    let powerVal = 0, powerDir = 1, accVal = 0, accDir = 1;
 
     const strokesEl = document.getElementById("strokes");
+    const toPinEl = document.getElementById("toPin");
+    const clubLabel = document.getElementById("clubLabel");
     const windSpeedEl = document.getElementById("windSpeed");
     const windArrowEl = document.getElementById("windArrow");
     const meterFill = document.getElementById("meterFill");
     const meterNeedle = document.getElementById("meterNeedle");
     const banner = document.getElementById("banner");
 
-    function updateWindUI() {
-      const spd = (Math.hypot(wind.x, wind.z) * 3.0).toFixed(1);
+    document.querySelectorAll(".club-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (moving || swingState !== "IDLE") return;
+        document.querySelectorAll(".club-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedClub = btn.dataset.club;
+        clubLabel.textContent = CLUBS[selectedClub].name;
+        positionDogAndArc();
+      });
+    });
+
+    function inLake(x, z) {
+      const dx = (x - lake.x) / lake.rx;
+      const dz = (z - lake.z) / lake.rz;
+      return dx * dx + dz * dz <= 1;
+    }
+
+    function inBunker(x, z) {
+      return bunkers.some(b => {
+        const dx = (x - b.x) / b.rx;
+        const dz = (z - b.z) / b.rz;
+        return dx * dx + dz * dz <= 1;
+      });
+    }
+
+    function updateHud() {
+      strokesEl.textContent = strokes;
+      toPinEl.textContent = `${Math.round(ballPos.distanceTo(cupPos) * 3.2)} yds`;
+      const spd = (Math.hypot(wind.x, wind.z) * 2.8).toFixed(1);
       windSpeedEl.textContent = spd;
-      const deg = (Math.atan2(wind.x, -wind.z) * 180) / Math.PI;
-      windArrowEl.style.transform = `rotate(${deg}deg)`;
+      windArrowEl.style.transform = `rotate(${(Math.atan2(wind.x, -wind.z) * 180) / Math.PI}deg)`;
     }
 
     function positionDogAndArc() {
       ballMesh.position.copy(ballPos);
-      dog.position.set(ballPos.x - Math.cos(aimYaw) * 2.1, 0, ballPos.z + Math.sin(aimYaw) * 2.1);
+      dog.position.set(ballPos.x - Math.cos(aimYaw) * 2.2, 0, ballPos.z + Math.sin(aimYaw) * 2.2);
       dog.rotation.y = aimYaw + Math.PI / 2;
 
-      // Update predicted arc & target rings
+      const club = CLUBS[selectedClub];
       const pts = [];
-      const simSpeed = 27.5;
-      const loft = 0.72;
-      const vx = Math.sin(aimYaw) * simSpeed * Math.cos(loft);
-      const vz = Math.cos(aimYaw) * simSpeed * Math.cos(loft);
-      const vy = simSpeed * Math.sin(loft);
+      const vx = Math.sin(aimYaw) * club.speed * Math.cos(club.loft);
+      const vz = Math.cos(aimYaw) * club.speed * Math.cos(club.loft);
+      const vy = club.speed * Math.sin(club.loft);
       let lx = ballPos.x, lz = ballPos.z;
-      for (let t = 0; t <= 3.5; t += 0.1) {
+      for (let t = 0; t <= 4.0; t += 0.1) {
         const px = ballPos.x + vx * t;
         const pz = ballPos.z + vz * t;
-        const py = Math.max(0.15, ballPos.y + vy * t - 0.5 * 14.5 * t * t);
+        const py = Math.max(0.2, ballPos.y + vy * t - 0.5 * 14.5 * t * t);
         pts.push(new THREE.Vector3(px, py, pz));
         lx = px; lz = pz;
-        if (t > 0.2 && py <= 0.15) break;
+        if (t > 0.2 && py <= 0.2) break;
       }
       arcGeo.setFromPoints(pts);
-      targetGroup.position.set(lx, 0.12, lz);
+      targetGroup.position.set(lx, 0.15, lz);
+      updateHud();
     }
 
     function resetHole() {
-      strokes = 0; strokesEl.textContent = 0;
-      ballPos.set(0, 0.28, 28);
+      strokes = 0;
+      ballPos.copy(teePos);
+      lastSafePos.copy(teePos);
       ballVel.set(0, 0, 0);
       moving = false; swingState = "IDLE";
       meterFill.style.width = "0%"; meterNeedle.style.display = "none";
       banner.style.display = "none";
-      aimYaw = Math.atan2(cupPos.x - ballPos.x, cupPos.z - ballPos.z);
-      wind.set((Math.random() - 0.5) * 8, 0, (Math.random() - 0.5) * 6);
-      updateWindUI();
+      aimYaw = Math.atan2(32 - teePos.x, 18 - teePos.z);
+      wind.set((Math.random() - 0.5) * 6, 0, (Math.random() - 0.5) * 6);
+      arcLine.visible = true; targetGroup.visible = true;
       positionDogAndArc();
     }
 
     function launchBall() {
-      const speed = 29 * powerVal;
-      const loft = 0.72;
+      lastSafePos.copy(ballPos);
+      const club = CLUBS[selectedClub];
+      const bunkerPenalty = inBunker(ballPos.x, ballPos.z) && selectedClub !== "sw" ? 0.65 : 1.0;
+      const speed = club.speed * powerVal * bunkerPenalty;
       const yaw = aimYaw + accVal * 0.16;
       ballVel.set(
-        Math.sin(yaw) * speed * Math.cos(loft),
-        speed * Math.sin(loft),
-        Math.cos(yaw) * speed * Math.cos(loft)
+        Math.sin(yaw) * speed * Math.cos(club.loft),
+        selectedClub === "putter" ? 0 : speed * Math.sin(club.loft),
+        Math.cos(yaw) * speed * Math.cos(club.loft)
       );
-      backSpin = 8500 * powerVal;
-      sideSpin = accVal * 3200;
+      backSpin = club.backSpin * powerVal;
+      sideSpin = accVal * 3200 * club.sideMult;
       moving = true;
-      strokes++; strokesEl.textContent = strokes;
+      strokes++;
+      updateHud();
       arcLine.visible = false;
       targetGroup.visible = false;
     }
@@ -360,8 +390,7 @@
         swingState = "ACCURACY"; accVal = -1; accDir = 1;
         meterNeedle.style.display = "block";
       } else if (swingState === "ACCURACY") {
-        swingState = "IDLE";
-        meterNeedle.style.display = "none";
+        swingState = "IDLE"; meterNeedle.style.display = "none";
         launchBall();
       }
     }
@@ -370,7 +399,7 @@
     document.getElementById("resetBtn").addEventListener("click", resetHole);
     document.getElementById("camBtn").addEventListener("click", (e) => {
       overhead = !overhead;
-      e.target.textContent = overhead ? "Behind Dog" : "Overhead View";
+      e.target.textContent = overhead ? "Behind Dog" : "Course Map";
     });
 
     window.addEventListener("keydown", (e) => {
@@ -406,25 +435,37 @@
       }
 
       if (moving) {
-        if (ballPos.y > 0.29 || ballVel.y > 0) {
-          // 3D gravity + wind drag + Magnus lift/curve
+        if (ballPos.y > 0.31 || ballVel.y > 0) {
           const rvx = ballVel.x - wind.x;
           const rvz = ballVel.z - wind.z;
           const spd = Math.hypot(rvx, ballVel.y, rvz) || 0.01;
-          ballVel.x += (-0.008 * spd * rvx + (-rvz / spd) * sideSpin * 0.0005) * dt;
-          ballVel.z += (-0.008 * spd * rvz + (rvx / spd) * sideSpin * 0.0005) * dt;
-          ballVel.y += (-14.5 + backSpin * 0.00018 * spd) * dt;
+          ballVel.x += (-0.007 * spd * rvx + (-rvz / spd) * sideSpin * 0.00045) * dt;
+          ballVel.z += (-0.007 * spd * rvz + (rvx / spd) * sideSpin * 0.00045) * dt;
+          ballVel.y += (-14.5 + backSpin * 0.00016 * spd) * dt;
           ballPos.addScaledVector(ballVel, dt);
 
-          if (ballPos.y <= 0.28) {
-            ballPos.y = 0.28;
-            ballVel.y = -ballVel.y * 0.35;
-            if (Math.abs(ballVel.y) < 1.2) ballVel.y = 0;
-            ballVel.x *= 0.58; ballVel.z *= 0.58; // Wedge check
-            backSpin *= 0.3; sideSpin *= 0.2;
+          if (ballPos.y <= 0.3) {
+            ballPos.y = 0.3;
+            if (inLake(ballPos.x, ballPos.z)) {
+              moving = false;
+              strokes++;
+              ballPos.copy(lastSafePos);
+              ballVel.set(0, 0, 0);
+              banner.textContent = "Water Hazard! +1 Penalty Stroke";
+              banner.style.display = "block";
+              setTimeout(() => { banner.style.display = "none"; }, 1800);
+              arcLine.visible = true; targetGroup.visible = true;
+              positionDogAndArc();
+            } else {
+              ballVel.y = -ballVel.y * (inBunker(ballPos.x, ballPos.z) ? 0.12 : 0.35);
+              if (Math.abs(ballVel.y) < 1.2) ballVel.y = 0;
+              const check = Math.max(0.35, 0.78 - backSpin / 15000);
+              ballVel.x *= check; ballVel.z *= check;
+              backSpin *= 0.35; sideSpin *= 0.2;
+            }
           }
         } else {
-          const damp = Math.pow(0.25, dt);
+          const damp = Math.pow(inBunker(ballPos.x, ballPos.z) ? 0.04 : 0.28, dt);
           ballVel.x *= damp; ballVel.z *= damp;
           ballPos.x += ballVel.x * dt;
           ballPos.z += ballVel.z * dt;
@@ -432,12 +473,12 @@
 
         ballMesh.position.copy(ballPos);
 
-        if (ballPos.distanceTo(cupPos) < 1.1 && ballVel.length() < 6) {
+        if (ballPos.distanceTo(cupPos) < 1.2 && ballVel.length() < 6) {
           moving = false;
           ballPos.copy(cupPos); ballMesh.position.copy(cupPos);
           banner.textContent = `Holed out in ${strokes} stroke${strokes > 1 ? "s" : ""}!`;
           banner.style.display = "block";
-        } else if (ballPos.y <= 0.29 && ballVel.length() < 0.25) {
+        } else if (ballPos.y <= 0.31 && ballVel.length() < 0.25) {
           moving = false;
           aimYaw = Math.atan2(cupPos.x - ballPos.x, cupPos.z - ballPos.z);
           arcLine.visible = true; targetGroup.visible = true;
@@ -449,18 +490,22 @@
       const desiredCam = new THREE.Vector3();
       const lookAt = new THREE.Vector3();
       if (moving) {
-        desiredCam.set(ballPos.x, ballPos.y + 10, ballPos.z + 18);
+        desiredCam.set(ballPos.x + 14, ballPos.y + 12, ballPos.z + 18);
         lookAt.copy(ballPos);
       } else if (overhead) {
-        desiredCam.set(0, 72, 12);
-        lookAt.set(0, 0, -4);
+        desiredCam.set(0, 125, 18);
+        lookAt.set(0, 0, 2);
       } else {
         desiredCam.set(
-          ballPos.x - Math.sin(aimYaw) * 14,
-          9.5,
-          ballPos.z - Math.cos(aimYaw) * 14
+          ballPos.x - Math.sin(aimYaw) * 16,
+          10.5,
+          ballPos.z - Math.cos(aimYaw) * 16
         );
-        lookAt.set(cupPos.x, 1, cupPos.z);
+        lookAt.set(
+          ballPos.x + Math.sin(aimYaw) * 35,
+          1,
+          ballPos.z + Math.cos(aimYaw) * 35
+        );
       }
       camera.position.lerp(desiredCam, 0.08);
       camera.lookAt(lookAt);
