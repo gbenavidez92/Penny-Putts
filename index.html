@@ -1,13 +1,3 @@
-I found and fixed the root cause: the Magnus backspin lift was exceeding gravity at Driver speed, which sent the ball accelerating upward into the sky forever and kept the game stuck in flight mode.
-
-Here is the fixed `index.html` with all four issues resolved:
-- **Capped Magnus lift & balanced power:** Lift is now capped well below gravity, and club speeds are calibrated so a 100% Driver lands just before the cart path while an overswing reaches halfway to the water.
-- **Smooth `W / A / S / D` aiming:** Hold **A / D** (or **← / →**) to aim left and right, and hold **W / S** (or **↑ / ↓**) to move the target rings closer or farther.
-- **Automatic next-shot reset:** As soon as the ball comes to rest (or goes out of bounds / into the lake), the Maltipoo immediately repositions next to the ball with the aim arc ready for your next shot.
-
-Replace `index.html` on GitHub with this code and commit to redeploy on Render.
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -44,13 +34,15 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
     }
     .club-btn.active { background: #facc15; color: #1e293b; border-color: #fff; }
     .meter-wrap {
-      width: 310px; height: 20px; background: rgba(0,0,0,0.75);
+      width: 310px; height: 22px; background: rgba(0,0,0,0.78);
       border: 2px solid #fff; border-radius: 10px; position: relative; overflow: hidden;
     }
-    #meterOver { position: absolute; left: 88%; right: 0; top: 0; bottom: 0; background: rgba(239,68,68,0.5); }
-    #meterSweet { position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: #22c55e; }
+    /* Right below 85% = 100% power; 85%-100% = red overpower */
+    #meterOver { position: absolute; left: 85%; right: 0; top: 0; bottom: 0; background: rgba(239,68,68,0.65); }
+    #meter100Line { position: absolute; left: 85%; top: 0; bottom: 0; width: 2px; background: #fff; z-index: 2; }
+    #meterSweet { position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: rgba(34,197,94,0.85); display: none; }
     #meterFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #facc15; }
-    #meterNeedle { position: absolute; top: 0; bottom: 0; width: 4px; background: #fff; left: 50%; display: none; }
+    #meterNeedle { position: absolute; top: 0; bottom: 0; width: 4px; background: #fff; left: 50%; display: none; z-index: 3; }
     .btn-row { display: flex; gap: 10px; align-items: center; }
     #shotBtn {
       background: linear-gradient(180deg, #fde047, #f59e0b);
@@ -80,7 +72,7 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
       </div>
       <div class="wind-box">
         <div id="windArrow">⬆</div>
-        <div id="windSpeed">6.0</div>
+        <div id="windSpeed">5.5</div>
       </div>
     </div>
 
@@ -97,6 +89,7 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
       <div class="meter-wrap">
         <div id="meterOver"></div>
         <div id="meterFill"></div>
+        <div id="meter100Line"></div>
         <div id="meterSweet"></div>
         <div id="meterNeedle"></div>
       </div>
@@ -106,7 +99,7 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
         <button class="sub-btn" id="resetBtn">Reset</button>
       </div>
       <div style="font-size:12px; text-shadow:0 1px 3px #000;">
-        Hold <strong>W/A/S/D</strong> to aim &amp; adjust distance • <strong>SHOT</strong> (or SPACE): 1st Power → 2nd Accuracy
+        Hold <strong>W/A/S/D</strong> to aim • White line = <strong>100%</strong>, Red = <strong>Overpower</strong>
       </div>
     </div>
   </div>
@@ -116,13 +109,13 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
 
     const S = 2.2;
 
-    // Calibrated speeds with fixed gravity & capped Magnus lift
+    // Calibrated speeds: 100% Driver lands just before cart path; Overpower reaches halfway to water
     const CLUBS = {
-      driver:  { name: "Driver",       speed: 52, loft: 0.28, backSpin: 2400, sideMult: 1.25 },
-      hybrid3: { name: "3-Hybrid",     speed: 42, loft: 0.38, backSpin: 4000, sideMult: 1.05 },
-      iron7:   { name: "7-Iron",       speed: 33, loft: 0.50, backSpin: 6200, sideMult: 0.90 },
-      sw:      { name: "Bone Claw SW", speed: 24, loft: 0.72, backSpin: 9000, sideMult: 0.65 },
-      putter:  { name: "Putter",       speed: 15, loft: 0.02, backSpin: 200,  sideMult: 0.10 }
+      driver:  { name: "Driver",       speed: 44, loft: 0.28, backSpin: 2400, sideMult: 1.25 },
+      hybrid3: { name: "3-Hybrid",     speed: 37, loft: 0.38, backSpin: 4000, sideMult: 1.05 },
+      iron7:   { name: "7-Iron",       speed: 29, loft: 0.50, backSpin: 6200, sideMult: 0.90 },
+      sw:      { name: "Bone Claw SW", speed: 21, loft: 0.72, backSpin: 9000, sideMult: 0.65 },
+      putter:  { name: "Putter",       speed: 12, loft: 0.02, backSpin: 200,  sideMult: 0.10 }
     };
     let selectedClub = "driver";
 
@@ -154,9 +147,7 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
     ground.receiveShadow = true;
     scene.add(ground);
 
-    function scalePts(pts) {
-      return pts.map(([x, z]) => [x * S, z * S]);
-    }
+    function scalePts(pts) { return pts.map(([x, z]) => [x * S, z * S]); }
 
     function makeSplineShape(points, color, yHeight) {
       const vecs = points.map(([x, z]) => new THREE.Vector2(x, z));
@@ -297,6 +288,31 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
     dog.scale.setScalar(0.55);
     scene.add(dog);
 
+    // 3D Golf Cart for driving up to the next shot
+    const cart = new THREE.Group();
+    const cartWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+    const cartRoofMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 });
+    const cartSeatMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 3.6), cartWhite);
+    chassis.position.set(0, 0.8, 0); chassis.castShadow = true; cart.add(chassis);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.6, 1.1), cartSeatMat);
+    seat.position.set(0, 1.45, -0.2); cart.add(seat);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.18, 3.2), cartRoofMat);
+    roof.position.set(0, 3.1, -0.1); roof.castShadow = true; cart.add(roof);
+    [[-0.95, 1.2], [0.95, 1.2], [-0.95, -1.3], [0.95, -1.3]].forEach(([px, pz]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.9, 6), cartSeatMat);
+      post.position.set(px, 2.15, pz); cart.add(post);
+    });
+    [[-1.15, 1.1], [1.15, 1.1], [-1.15, -1.1], [1.15, -1.1]].forEach(([wx, wz]) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.32, 12), wheelMat);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(wx, 0.42, wz); cart.add(wheel);
+    });
+    cart.visible = false;
+    scene.add(cart);
+
     const ballMesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.28, 16, 16),
       new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
@@ -310,8 +326,8 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
     function pointInPoly(x, z, poly) {
       let inside = false;
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const xi = poly[i][0], zi = poly[i] [cs.umd](https://www.cs.umd.edu/~nelson/classes/resources/web/renderDeployment/static_site/);
-        const xj = poly[j][0], zj = poly[j] [cs.umd](https://www.cs.umd.edu/~nelson/classes/resources/web/renderDeployment/static_site/);
+        const xi = poly[i][0], zi = poly[i][1];
+        const xj = poly[j][0], zj = poly[j][1];
         const intersect = ((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi) + xi);
         if (intersect) inside = !inside;
       }
@@ -328,12 +344,14 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
     let lastSafePos = teePos.clone();
     let ballVel = new THREE.Vector3();
     let backSpin = 0, sideSpin = 0;
-    let moving = false, overhead = false, strokes = 0;
+    let moving = false, drivingCart = false, overhead = false, strokes = 0;
+    let cartStart = new THREE.Vector3(), cartEnd = new THREE.Vector3(), cartT = 0;
     let aimYaw = Math.atan2(20 * S - teePos.x, 8 * S - teePos.z);
-    let aimPowerTrim = 1.0; // Adjusted with W / S (0.35 .. 1.0)
-    let wind = new THREE.Vector3(-1.8, 0, 1.2);
-    let swingState = "IDLE";
-    let powerVal = 0, powerDir = 1, accVal = 0, accDir = 1;
+    let aimPowerTrim = 1.0;
+    let wind = new THREE.Vector3(-1.5, 0, 1.0);
+    let swingState = "IDLE"; // IDLE | POWER | ACCURACY
+    let barPos = 0, barDir = 1; // 0..1 along visual bar (0.85 = 100%, 1.0 = 112% overpower)
+    let accVal = 0, accDir = 1;
     const keys = {};
 
     const strokesEl = document.getElementById("strokes");
@@ -342,6 +360,7 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
     const windSpeedEl = document.getElementById("windSpeed");
     const windArrowEl = document.getElementById("windArrow");
     const meterFill = document.getElementById("meterFill");
+    const meterSweet = document.getElementById("meterSweet");
     const meterNeedle = document.getElementById("meterNeedle");
     const banner = document.getElementById("banner");
 
@@ -351,9 +370,16 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
       if (ms > 0) setTimeout(() => { banner.style.display = "none"; }, ms);
     }
 
+    function barToPower(b) {
+      // 0..0.85 maps cleanly to 0.15..1.00 (100% right below red)
+      // 0.85..1.00 maps to 1.00..1.12 (Overpower in red)
+      if (b <= 0.85) return 0.15 + (b / 0.85) * 0.85;
+      return 1.0 + ((b - 0.85) / 0.15) * 0.12;
+    }
+
     document.querySelectorAll(".club-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        if (moving || swingState !== "IDLE") return;
+        if (moving || drivingCart || swingState !== "IDLE") return;
         document.querySelectorAll(".club-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         selectedClub = btn.dataset.club;
@@ -372,6 +398,7 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
     }
 
     function positionDogAndArc() {
+      cart.visible = false;
       ballMesh.position.copy(ballPos);
       dog.visible = true;
       dog.position.set(ballPos.x - Math.cos(aimYaw) * 1.4, 0, ballPos.z + Math.sin(aimYaw) * 1.4);
@@ -384,7 +411,7 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
       const vz = Math.cos(aimYaw) * effSpeed * Math.cos(club.loft);
       const vy = selectedClub === "putter" ? 0 : effSpeed * Math.sin(club.loft);
       let lx = ballPos.x, lz = ballPos.z;
-      const maxT = selectedClub === "putter" ? 1.8 : 6.0;
+      const maxT = selectedClub === "putter" ? 1.8 : 5.5;
       for (let t = 0; t <= maxT; t += 0.1) {
         const px = ballPos.x + vx * t;
         const pz = ballPos.z + vz * t;
@@ -402,23 +429,39 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
       updateHud();
     }
 
+    function startCartDrive() {
+      drivingCart = true;
+      cartT = 0;
+      cartStart.copy(lastSafePos);
+      // Park the cart slightly beside the ball
+      cartEnd.set(ballPos.x + 3.2, 0, ballPos.z + 2.5);
+      cart.visible = true;
+      cart.position.set(cartStart.x, 0, cartStart.z);
+      const driveYaw = Math.atan2(cartEnd.x - cartStart.x, cartEnd.z - cartStart.z);
+      cart.rotation.y = driveYaw;
+      dog.visible = true;
+    }
+
     function resetHole() {
       strokes = 0;
       ballPos.copy(teePos);
       lastSafePos.copy(teePos);
       ballVel.set(0, 0, 0);
-      moving = false; swingState = "IDLE";
+      moving = false; drivingCart = false; swingState = "IDLE";
       aimPowerTrim = 1.0;
-      meterFill.style.width = "0%"; meterNeedle.style.display = "none";
+      meterFill.style.width = "0%";
+      meterSweet.style.display = "none";
+      meterNeedle.style.display = "none";
       banner.style.display = "none";
       aimYaw = Math.atan2(20 * S - teePos.x, 8 * S - teePos.z);
-      wind.set((Math.random() - 0.5) * 4.5, 0, (Math.random() - 0.5) * 4.5);
+      wind.set((Math.random() - 0.5) * 4.0, 0, (Math.random() - 0.5) * 4.0);
       positionDogAndArc();
     }
 
     function launchBall() {
       lastSafePos.copy(ballPos);
       const club = CLUBS[selectedClub];
+      const powerVal = barToPower(barPos);
       const bunkerPenalty = inBunker(ballPos.x, ballPos.z) && selectedClub !== "sw" ? 0.65 : 1.0;
       const speed = club.speed * aimPowerTrim * powerVal * bunkerPenalty;
       const yaw = aimYaw + accVal * 0.14;
@@ -428,7 +471,7 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
         Math.cos(yaw) * speed * Math.cos(club.loft)
       );
       backSpin = club.backSpin * powerVal;
-      sideSpin = accVal * 2600 * club.sideMult;
+      sideSpin = accVal * 2400 * club.sideMult;
       moving = true;
       strokes++;
       updateHud();
@@ -437,15 +480,19 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
     }
 
     function triggerSwing() {
-      if (moving) return;
+      if (moving || drivingCart) return;
       if (swingState === "IDLE") {
-        swingState = "POWER"; powerVal = 0.1; powerDir = 1;
+        swingState = "POWER"; barPos = 0.05; barDir = 1;
+        meterSweet.style.display = "none";
         meterNeedle.style.display = "none";
       } else if (swingState === "POWER") {
         swingState = "ACCURACY"; accVal = -1; accDir = 1;
+        meterSweet.style.display = "block";
         meterNeedle.style.display = "block";
       } else if (swingState === "ACCURACY") {
-        swingState = "IDLE"; meterNeedle.style.display = "none";
+        swingState = "IDLE";
+        meterSweet.style.display = "none";
+        meterNeedle.style.display = "none";
         launchBall();
       }
     }
@@ -475,8 +522,8 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
-      // Smooth W/A/S/D (and Arrow) aiming when idle
-      if (!moving && swingState === "IDLE") {
+      // Smooth W/A/S/D aiming
+      if (!moving && !drivingCart && swingState === "IDLE") {
         let changed = false;
         if (keys["KeyA"] || keys["ArrowLeft"])  { aimYaw += 1.15 * dt; changed = true; }
         if (keys["KeyD"] || keys["ArrowRight"]) { aimYaw -= 1.15 * dt; changed = true; }
@@ -486,17 +533,36 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
       }
 
       if (swingState === "POWER") {
-        powerVal += 1.05 * powerDir * dt;
-        if (powerVal >= 1.14) { powerVal = 1.14; powerDir = -1; }
-        if (powerVal <= 0.1) { powerVal = 0.1; powerDir = 1; }
-        meterFill.style.width = `${(powerVal / 1.14) * 100}%`;
-        meterFill.style.background = powerVal > 1.0 ? "#ef4444" : "#facc15";
+        barPos += 0.95 * barDir * dt;
+        if (barPos >= 1.0) { barPos = 1.0; barDir = -1; }
+        if (barPos <= 0.05) { barPos = 0.05; barDir = 1; }
+        meterFill.style.width = `${barPos * 100}%`;
+        meterFill.style.background = barPos > 0.85 ? "#ef4444" : "#facc15";
       } else if (swingState === "ACCURACY") {
-        const needleSpeed = powerVal > 1.0 ? 3.5 : 2.3;
+        const needleSpeed = barPos > 0.85 ? 3.4 : 2.2;
         accVal += needleSpeed * accDir * dt;
         if (accVal >= 1) { accVal = 1; accDir = -1; }
         if (accVal <= -1) { accVal = -1; accDir = 1; }
         meterNeedle.style.left = `${(accVal + 1) * 50}%`;
+      }
+
+      // Golf cart driving Maltipoo up to the ball
+      if (drivingCart) {
+        cartT += dt * 0.55; // ~1.8 second drive
+        const ease = cartT < 0.5 ? 2 * cartT * cartT : 1 - Math.pow(-2 * cartT + 2, 2) / 2;
+        const cx = THREE.MathUtils.lerp(cartStart.x, cartEnd.x, Math.min(1, ease));
+        const cz = THREE.MathUtils.lerp(cartStart.z, cartEnd.z, Math.min(1, ease));
+        cart.position.set(cx, 0, cz);
+        // Maltipoo seated in driver's seat
+        dog.position.set(cx, 0.9, cz);
+        dog.rotation.y = cart.rotation.y;
+
+        if (cartT >= 1) {
+          drivingCart = false;
+          aimYaw = Math.atan2(cupPos.x - ballPos.x, cupPos.z - ballPos.z);
+          aimPowerTrim = 1.0;
+          positionDogAndArc();
+        }
       }
 
       if (moving) {
@@ -504,14 +570,11 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
           const rvx = ballVel.x - wind.x;
           const rvz = ballVel.z - wind.z;
           const spd = Math.hypot(rvx, ballVel.y, rvz) || 0.01;
-
-          // Capped Magnus lift so gravity ALWAYS pulls the ball back down
-          const lift = Math.min(3.5, backSpin * 0.000015 * spd);
-          ballVel.x += (-0.0022 * spd * rvx + (-rvz / spd) * sideSpin * 0.00035) * dt;
-          ballVel.z += (-0.0022 * spd * rvz + (rvx / spd) * sideSpin * 0.00035) * dt;
+          const lift = Math.min(3.0, backSpin * 0.000014 * spd);
+          ballVel.x += (-0.0022 * spd * rvx + (-rvz / spd) * sideSpin * 0.00032) * dt;
+          ballVel.z += (-0.0022 * spd * rvz + (rvx / spd) * sideSpin * 0.00032) * dt;
           ballVel.y += (-14.5 + lift) * dt;
           ballPos.addScaledVector(ballVel, dt);
-
           backSpin *= Math.pow(0.75, dt);
           sideSpin *= Math.pow(0.75, dt);
 
@@ -526,14 +589,14 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
               positionDogAndArc();
             } else {
               ballVel.y = -ballVel.y * (inBunker(ballPos.x, ballPos.z) ? 0.12 : 0.36);
-              if (Math.abs(ballVel.y) < 1.2) ballVel.y = 0;
-              const check = Math.max(0.35, 0.80 - backSpin / 15000);
+              if (Math.abs(ballVel.y) < 1.5) ballVel.y = 0;
+              const check = Math.max(0.35, 0.78 - backSpin / 15000);
               ballVel.x *= check; ballVel.z *= check;
               backSpin *= 0.35; sideSpin *= 0.2;
             }
           }
         } else {
-          const damp = Math.pow(inBunker(ballPos.x, ballPos.z) ? 0.04 : 0.32, dt);
+          const damp = Math.pow(inBunker(ballPos.x, ballPos.z) ? 0.04 : 0.30, dt);
           ballVel.x *= damp; ballVel.z *= damp;
           ballPos.x += ballVel.x * dt;
           ballPos.z += ballVel.z * dt;
@@ -541,7 +604,6 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
 
         ballMesh.position.copy(ballPos);
 
-        // Out-of-bounds safety reset
         if (Math.abs(ballPos.x) > 360 || Math.abs(ballPos.z) > 270) {
           moving = false;
           strokes++;
@@ -549,24 +611,31 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
           ballVel.set(0, 0, 0);
           showBanner("Out of Bounds! +1 Penalty Stroke");
           positionDogAndArc();
-        } else if (ballPos.distanceTo(cupPos) < 1.6 && ballVel.length() < 8) {
+        } else if (ballPos.distanceTo(cupPos) < 1.8 && ballVel.length() < 9) {
           moving = false;
           ballPos.copy(cupPos); ballMesh.position.copy(cupPos);
           showBanner(`Holed out in ${strokes} stroke${strokes > 1 ? "s" : ""}!`, 0);
-        } else if (ballPos.y <= 0.30 && Math.abs(ballVel.y) < 0.1 && ballVel.length() < 0.35) {
+        } else if (ballPos.y <= 0.30 && Math.abs(ballVel.y) < 0.2 && ballVel.length() < 1.2) {
+          // Ball has come to rest -> Maltipoo drives golf cart up to the ball!
           moving = false;
           ballPos.y = 0.28;
           ballVel.set(0, 0, 0);
-          aimYaw = Math.atan2(cupPos.x - ballPos.x, cupPos.z - ballPos.z);
-          aimPowerTrim = 1.0;
-          positionDogAndArc();
+          if (lastSafePos.distanceTo(ballPos) > 8) {
+            startCartDrive();
+          } else {
+            aimYaw = Math.atan2(cupPos.x - ballPos.x, cupPos.z - ballPos.z);
+            positionDogAndArc();
+          }
         }
       }
 
       const desiredCam = new THREE.Vector3();
       const lookAt = new THREE.Vector3();
-      if (moving) {
-        desiredCam.set(ballPos.x + 18, ballPos.y + 14, ballPos.z + 22);
+      if (drivingCart) {
+        desiredCam.set(cart.position.x + 12, 8.5, cart.position.z + 14);
+        lookAt.set(cart.position.x, 1.8, cart.position.z);
+      } else if (moving) {
+        desiredCam.set(ballPos.x + 16, ballPos.y + 12, ballPos.z + 20);
         lookAt.copy(ballPos);
       } else if (overhead) {
         desiredCam.set(8 * S, 290, 12 * S);
@@ -594,4 +663,3 @@ Replace `index.html` on GitHub with this code and commit to redeploy on Render.
   </script>
 </body>
 </html>
-```
